@@ -128,15 +128,18 @@ profiles to match the new selection default.
 | `benchmark` | Optional `{ "type": "terminalbench2", "root": "...", "task_id": "fix-git" }` selecting one original task from the clean checkout pinned by `versions.terminalbench2`. Requires external placement, `e2b-cloud` or `huawei-agentsphere`, attempts/concurrency `1`, a matching provider template binding, and no `workload` or timeout overrides. Both provider paths have scoped real acceptance; see the [case-by-case Strict and Workload results](performance-archive.md#跨云用例交付进度). |
 | `benchmark.variant` | Optional `{ "id": "<distinct-variant-id>", "instruction_appendix_file": "<public-markdown>", "appendix_sha256": "<lowercase-64-hex>" }`. Selects a separately reported instruction variant of the original `task_id`; the appendix path is relative to the profile and its bytes must match the digest. Omission preserves the original task. See [instruction variants](#terminalbench-instruction-variants); candidate engineering and real recording/replay acceptance remain separate. |
 | `sandbox.binding_file` | TerminalBench-only JSON binding of the original task environment to a frozen provider template; resolved relative to the profile. An omitted `sandbox.template` comes from this file; an explicit value must match. This mode never falls back to global provider template variables. The binding's provider must match `sandbox_backend`; an omitted binding provider means E2B only. |
-| `workload` | Without `benchmark`, top-level string: `merge-ranges` (default), `merge-ranges-portable-v1`, `merge-ranges-multicall-v1`, or `llm-development-pptx-v1`; other values are rejected. The default retains the original behavior. Portable v1 changes only the task instruction given before execution, preserving the buggy source, public/hidden tests and independent verifier. One portable-v1 E2B A recording and its unchanged-tape E2B/Huawei A replays have passed; Huawei's egress assumption remains unverified. Multicall v1 uses a separate initial instruction with the same source and verifier; its real recording/replay acceptance is pending and does not inherit portable-v1 results. |
+| `workload` | Without `benchmark`, top-level string: `merge-ranges` (default), `merge-ranges-portable-v1`, `merge-ranges-multicall-v1`, `llm-development-pptx-v1`, or `custom-prompt-v1`; other values are rejected. The default retains the original behavior. Portable v1 changes only the task instruction given before execution, preserving the buggy source, public/hidden tests and independent verifier. One portable-v1 E2B A recording and its unchanged-tape E2B/Huawei A replays have passed; Huawei's egress assumption remains unverified. Multicall v1 uses a separate initial instruction with the same source and verifier; its real recording/replay acceptance is pending and does not inherit portable-v1 results. Custom prompts require the explicit observation-only configuration below. |
+| `custom_prompt` | Required only for `workload=custom-prompt-v1`: `{ "instruction": "<literal prompt>", "sha256": "<lowercase SHA-256 of exact instruction UTF-8 bytes>", "evaluation": "observation-only" }`. Accepts nonblank UTF-8 text without NUL, at most 8192 bytes; supports `model.mode=record` or explicit `replay` with `replay_policy=strict|workload`, and omits `benchmark`. No quality verifier or implicit policy fallback. See [custom prompt observation](#custom-prompt-observation). |
 | `sandbox.adapter_url`, `template`, `token_env` | SDK adapter origin, fixed provider template, and credential variable name. E2B defaults: `ARIES_E2B_ADAPTER_URL` (or `http://127.0.0.1:8787`), `E2B_TEMPLATE_ID`, `ARIES_E2B_ADAPTER_TOKEN`. Huawei defaults: `ARIES_HUAWEI_ADAPTER_URL` (or `http://127.0.0.1:8788`), `HUAWEI_SANDBOX_TEMPLATE_ID`, `ARIES_HUAWEI_ADAPTER_TOKEN`. Explicit profile values take precedence; one provider never falls back to the other's environment. |
 | `sandbox.assume_network_isolation` | Huawei-only explicit verifier-egress assumption, default `false`. Must match the Adapter's assumption setting before allocation; results remain labeled assumed/unverified. It does not waive Stop, revocation, independent tests, or cleanup. |
 | `sandbox.timeout_seconds` | Provider TTL, defaulting to the configured maximum; this is distinct from task/verifier deadlines and cleanup confirmation. |
 | `harness.openclaw_path`, `openclaw_version` | OpenClaw only: absolute native executable and explicit version. Checked-in profiles use `/usr/local/bin/openclaw` and `2026.7.1`; by default the catalog image must be `ghcr.io/openclaw/openclaw:<version>`, optionally followed by a complete lowercase `@sha256:<digest>`. The version tag must match. The explicit experimental options below permit a derived, digest-pinned image; native startup version verification remains required. |
-| `harness.jiuwen_source_dir`, `jiuwen_python_path` | Jiuwen only, both required: clean absolute paths to the pinned checkout and prepared Python interpreter. B uses these inside its Sandbox; A requires the same paths in both the Docker Agent image and the tool Sandbox. These are not controller filesystem paths. See [Jiuwen constraints](#jiuwenswarm-flash-embedded-candidate). |
-| `harness.jiuwen_image` | Jiuwen A only and required: explicitly tagged native Docker image with a full `@sha256:` pin. B rejects this field and uses its provider template. This is independent of the OpenClaw catalog image. |
+| `harness.jiuwen_source_dir`, `jiuwen_python_path` | Jiuwen only, both required: clean absolute paths to the pinned checkout and prepared Python interpreter. B uses these inside its Sandbox; A requires the same paths in both the external Agent image and the tool Sandbox. These are not controller filesystem paths. See [Jiuwen constraints](#jiuwenswarm-flash-embedded-candidate). |
+| `harness.jiuwen_image` | Jiuwen A only and required: explicitly tagged native OCI image with a full `@sha256:` pin, used by the selected Docker or Kubernetes backend. B rejects this field and uses its provider template. This is independent of the OpenClaw catalog image. |
 | `harness.ssh_client_path` | OpenClaw A only: controller path to the Linux SSH helper. Jiuwen rejects this field. |
-| `harness.bridge_host`, `docker_socket` | External placement: private ECS bridge address reachable from the Docker Agent and local Docker socket. Both OpenClaw A and Jiuwen A use them; `bridge_host` falls back to `ARIES_ECS_PRIVATE_IP`. Jiuwen B rejects these fields and creates no Docker Agent runtime. |
+| `harness.backend` | External placement only: omitted or `docker` preserves the existing Docker Agent runtime; `kubernetes` explicitly selects a native Agent Pod, managed through kubectl and the cluster's container runtime. Embedded placement rejects an explicit backend. This choice does not change `sandbox_backend`, task/evaluation ownership, Agent version or Tape matching. See [cloud Kubernetes placement](#cloud-external-kubernetes-placement). |
+| `harness.kubernetes` | Required object with `backend=kubernetes`; rejected for Docker or embedded placement. Fields: `namespace` (provider default `aries`), `node_selector`, `image_pull_secret`, `kubectl_path` (provider default `kubectl`), `host_network` (default `false`), and `prometheus_url` for external Agent Pod resource observations. `host_network=true` requires `execution.concurrency=1` because native Agent ports share the node. Cloud Sandbox metrics remain a separate provider source. This object does not accept local sandbox CIDRs, image remapping or Docker settings. |
+| `harness.bridge_host`, `docker_socket` | External placement: a private bridge bind address reachable from the external Agent, with `bridge_host` falling back to `ARIES_ECS_PRIVATE_IP`. A CCE Runner normally uses its private Pod IP. `docker_socket` applies only to the Docker backend and is rejected on Kubernetes. Legacy OpenClaw embedded placement continues to ignore this socket field without opening a Docker connection; Jiuwen B rejects both fields. |
 | `harness.native_observation_protocol` | OpenClaw only. Omitted or `""`: existing behavior. `aries-ssh-identity-v1` is external-only native ToolCall identity through SSH; `aries-native-process-v1` is embedded-only direct-child callback observation through the native Gateway logger. Each requires its matching digest-pinned candidate image; B also requires its matching template. |
 | `harness.tool_output_renderer` | OpenClaw only. Omitted or `""`: existing behavior. The only nonempty value is `stdout-stderr-v1`, accepted for A and B. Records the candidate renderer version and requires its digest-pinned image. It does not change native tool policy, schemas or parameters; `process`, background execution and auto-yield stay available. |
 | `harness.replay_tool_protocol` | OpenClaw only. Omitted or `""`: existing behavior. `terminal-result-v1` selects the versioned background-operation/final-result candidate and requires external placement, `aries-ssh-identity-v1`, `stdout-stderr-v1`, and a matching digest-pinned native image. This is a candidate contract, not a guarantee of identical output across runs. |
@@ -149,6 +152,70 @@ profiles to match the new selection default.
 | `model.synthetic_initial_delay`, `synthetic_frame_interval` | Positive Go durations only with `synthetic`; omitted values add no corresponding delay. Initial delay is at most `1h`, frame interval at most `1m`. |
 | `execution.concurrency`, `attempts` | Finite scheduler capacity and planned occurrence count, default `1` each, further limited by the environment guards below. |
 | `execution.task_timeout`, `verifier_timeout`, `goodput_deadline` | Positive Go durations; codingcase defaults `5m`, `1m`, and no Goodput SLO. TerminalBench omits the first two and uses its original task budgets. These do not automatically extend provider TTL. |
+
+### Cloud external Kubernetes placement
+
+To run the external Agent as a native Kubernetes Pod while keeping the existing
+E2B or Huawei ToolSandbox, add this fragment to the appropriate complete cloud
+profile. Keep the provider template, Agent image/version, model and execution
+settings from that profile:
+
+```json
+{
+  "placement": "external",
+  "harness": {
+    "backend": "kubernetes",
+    "kubernetes": {
+      "namespace": "aries",
+      "image_pull_secret": "aries-registry",
+      "kubectl_path": "/usr/local/bin/kubectl",
+      "prometheus_url": "http://prometheus.monitoring.svc:9090"
+    },
+    "bridge_host": "10.0.0.10"
+  }
+}
+```
+
+This is a placement fragment, not a complete runnable profile. Replace the
+bridge IP with an interface actually present in the Runner and reachable from
+Agent Pods; in-cluster deployments can inject the Runner Pod IP through
+`ARIES_ECS_PRIVATE_IP`. No Docker daemon, Docker socket or privileged DinD is
+required. The Runner needs kubectl, the target namespace and namespaced Pod
+lifecycle/exec/log/port-forward permissions. Agent registry credentials are
+provided by the namespace's `image_pull_secret`, not a local Docker login.
+
+For the explicitly selected trusted single-node CCE baseline, set
+`harness.kubernetes.host_network=true` and `execution.concurrency=1`. The Agent
+Pod then uses the node network and its existing outbound route/EIP, avoiding a
+separate Pod-egress NAT requirement where that node route is already available.
+Pin placement with `node_selector` and use the reachable node-private address
+for the Runner bridge when the Runner also uses host networking. Native
+OpenClaw port `18789` and Jiuwen port `18866` share the node: verify that the
+selected Agent port is free and serialize separate Runner jobs on that node.
+The per-run concurrency guard does not coordinate independent Runner processes;
+multiple attempts in one run remain sequential.
+
+Host networking is opt-in and does not enable host PID/IPC namespaces, a Docker
+socket, privileged execution or a mounted service-account token for Agent Pods.
+It shares the node's network reachability and is not a network-isolation
+guarantee. Task and private-verifier Sandboxes remain on the selected cloud
+provider, retaining their existing isolation checks or explicitly labeled Huawei
+assumption. Ordinary Pod networking remains the default.
+
+The model proxy still listens on `127.0.0.1:8082`. A same-Pod HTTPS proxy sidecar
+or equivalent explicit forwarding is needed to expose the configured HTTPS
+origin. Both the native Agent and cloud Sandbox must be able to reach the model
+URL appropriate to their placement. Task and verifier allocation, adapter
+ownership ledgers, Stop/revocation and confirmed cleanup retain their existing
+cloud contracts.
+
+OpenClaw's experimental `aries-ssh-identity-v1` currently depends on a verified
+read-only host bind mount. Kubernetes placement explicitly rejects
+`native_observation_protocol` and consequently `terminal-result-v1`; it does not
+copy a writable scope file and claim equivalent isolation. Existing Docker
+evidence does not establish Kubernetes or CCE acceptance. Agent Pod metrics use
+the configured Prometheus source; they are distinct from remote cloud Sandbox
+metrics and missing measurements are never treated as zero.
 
 <a id="jiuwenswarm-flash-embedded-candidate"></a>
 
@@ -181,7 +248,7 @@ discussion is deferred and the fixed-prompt variant is paused.
 Supply `harness.jiuwen_source_dir` and `harness.jiuwen_python_path` as absolute
 paths inside the selected runtime. The provider template must already contain
 the native source and frozen Python environment; A also requires them at the
-same paths in its Docker Agent image. Bootstrap checks the pinned source
+same paths in its external Agent image. Bootstrap checks the pinned source
 revision `e2c9d519498080e249e34f16a80c8c97f0cd1962` and `uv.lock` SHA-256
 `f28fbbd9b208bcf4f6e421818969ed2b6570f0648bed25c2ed15ee5bd551e5c9`;
 it does not install dependencies during a task. `versions_file` remains the
@@ -238,13 +305,15 @@ independent codingcase verifier. See [implementation status and evidence](implem
 The new [E2B A record profile](../profiles/cloud/jiuwenswarm-e2b-external-record.json)
 and [Huawei A record profile](../profiles/cloud/jiuwenswarm-huawei-external-record.json)
 select image4 by digest in `harness.jiuwen_image`. A places native AgentServer and
-Flash in an ECS Docker runtime on the existing per-run network; its paired
+Flash in an ECS Docker runtime by default, or a native Kubernetes Pod with
+the explicit [Kubernetes backend](#cloud-external-kubernetes-placement); its paired
 RemoteBridge grants temporary access to the exact Runner-owned tool Sandbox.
 The guest worker uses the pinned native operation implementation. Neither the
 Agent nor the worker allocates a cloud Sandbox or receives provider credentials.
-The bridge address must be reachable from that Docker network; configure
-`ARIES_ECS_PRIVATE_IP` or explicit `harness.bridge_host`, and the local Docker
-socket. No OpenClaw SSH helper or tool-output renderer is used.
+The bridge address must be reachable from the selected Agent runtime; configure
+`ARIES_ECS_PRIVATE_IP` or explicit `harness.bridge_host`. The local Docker socket
+applies only to the default Docker backend and is rejected for Kubernetes.
+No OpenClaw SSH helper or tool-output renderer is used.
 
 These profiles retain the 900-second provider TTL and original 5-minute task /
 1-minute verifier budgets. Huawei defaults to no verifier-egress assumption;
@@ -287,7 +356,8 @@ its own preparation and real acceptance; it does not inherit codingcase results.
 Prepare the original clean Git checkout at the catalog revision and publish the
 task's template for the selected provider on ECS first. The task template contains the original runtime
 inputs and declared generic tools; it contains neither private tests nor a
-reference solution. A's OpenClaw remains in its separate ECS Docker runtime.
+reference solution. A's OpenClaw remains in its separate external runtime
+(default ECS Docker, or explicit native Kubernetes placement).
 The binding has the following fields:
 
 | Binding field | Meaning |
@@ -501,6 +571,108 @@ renaming a tape cannot convert it to the new workload. New acceptance requires
 full strict replay, real tools, independent verification, Stop/revocation and
 confirmed cleanup. Huawei verifier-egress assumptions remain separately labeled
 and are not enabled implicitly by a portable profile.
+
+### Custom prompt observation
+
+Use `workload=custom-prompt-v1` to send an operator-written task, such as making
+a presentation with any chosen topic and page count, to the configured native
+Harness. The required `custom_prompt.instruction` is preserved exactly, including
+leading/trailing whitespace and newlines. Its `sha256` must equal the lowercase
+SHA-256 of those UTF-8 bytes, and `evaluation` must be `observation-only`.
+Nonblank text, valid UTF-8, no NUL, and a maximum of **8192 bytes (8 KiB)** are
+required. This is a byte limit, not a character limit. The logical task ID includes
+the full prompt digest. The resolved profile and captured `prompt.txt` preserve
+the instruction; no merge-ranges fixture or fixed five-page requirement is added.
+
+`model.mode=record` runs native tools and real model requests and retains a Tape.
+To repeat the same custom task, copy its resolved `cloud-profile.json`, preserve
+`custom_prompt` byte for byte and all image/template/resource identities, then set
+`model.mode=replay`, an explicit `model.replay_policy=strict|workload`, and `model.tape_file` to the original
+complete Tape, with `model.timing=zero` (or `recorded`). Omitted policy keeps Strict. Before cloud preparation,
+ARIES validates the complete Tape and its native version, placement, model and
+history dialect; the Tape's checksum-covered attempt identity must name
+`custom-prompt-v1-<exact prompt SHA-256>-<occurrence>`. Its turn count must fit the
+configured `model.max_turns`. A different prompt or workload requires a different
+recording. Existing Tapes are never rewritten.
+
+Use `aries cloud --validate-replay PROFILE.json` (optionally `--tape FILE`) on the
+remote Linux environment for a read-only check of a resolved profile, version
+catalog and Tape. This command does not consume an environment file, query model
+or provider APIs, create a Runner, open a listener, or create run artifacts. Its
+JSON reports counts, original run/attempt/session identity and `tape_sha256`, the
+native Tape payload checksum (distinct from the whole-file SHA-256). Actual
+`aries cloud` admission shares these checks. Passing preflight establishes input
+consistency; it does not establish that future tool results will match Strict.
+
+Jiuwen custom replay additionally uses `jiuwen-prompt-context-v2`. The pinned
+native user formatter inserts a timestamp, its runtime prompt inserts the date,
+and its system prompt exposes a private runtime path and Linux kernel label. The controller extracts
+these inputs from the immutable Tape and supplies them to a **fresh** owned
+Harness. Only the two pinned prompt-generation functions use recorded clocks;
+process clocks, tool execution, network calls and performance measurements stay
+live. V2 additionally binds `platform.system()`/`platform.release()` only through
+the pinned prompt callback's private import namespace. The real kernel, global
+`platform` module, `uname` commands and tool results remain live and unchanged.
+This preserves the original model input when the CCE host kernel changes; it
+does not represent the recorded kernel label as a measurement of the new host.
+V1 contexts remain understood without this kernel binding. The original private directory spelling is reproduced inside the fresh
+Harness, with fresh credentials and runtime ownership. This is an explicit input
+context binding before model requests are generated: no requests, tool outputs,
+or Tape bytes are normalized. This bounded protocol requires the original web
+input envelope, no uploaded files, one stable date/timestamp and Linux kernel label, and one valid
+`/run/aries-jiuwen-<16 lowercase hex digits>` directory across the Tape. Unsupported
+layouts or changed native code fail before replay rather than silently adapting.
+
+For repeated runtime performance measurements, explicitly select `workload` to
+replay recorded model decisions while allowing differences only in the string
+`content` of corresponding tool messages. Original request order, roles, tool IDs,
+tool names, execution arguments, user prompt, system context and every other field
+remain exact. Real tools run and their actual output is retained; differences are
+recorded by the existing Workload policy. A failing command is not repaired or
+replaced with its recorded output. This mode measures a fixed trajectory and does
+not prove the real model would choose the same next step after different results.
+Jiuwen permits Workload policy only for `custom-prompt-v1`; other Jiuwen workloads
+retain their Strict-only boundary. The policies are explicitly selected and their
+results must remain separately labeled. There is no automatic fallback.
+
+Strict still compares every complete model request, including actual tool output.
+A changed timestamp printed by a real command, filesystem listing, external HTTP
+response, failed command, or other nondeterministic result can stop replay with
+`REPLAY_DIVERGED`; it never falls back to a live model or a looser policy. `zero`
+removes recorded model delays while leaving real tools running. `recorded` retains
+recorded model-stream timing. Compare repeated runs with the same policy and
+timing; original recording wall time is not a zero-delay replay baseline. Replay
+uses no upstream model credentials or calls, but real Sandbox charges still apply.
+Fake-model tests and offline validation do not establish real-cloud acceptance.
+Existing scored workloads and their Strict replay contracts remain unchanged.
+
+ARIES prepares `/workspace/aries-case` and an empty `output/` subdirectory.
+After confirmed Harness stop and Bridge revocation, it inventories regular files
+throughout the task directory, including files saved directly in that directory.
+The root `README.md` (the prompt copy), hidden entries, and `__pycache__`,
+`node_modules`, `venv`, and `env` directories are excluded. Captured files are
+limited to **128 files, 64 MiB per file, and 128 MiB total**; traversal is also
+bounded to 4096 entries and 32 directory levels. Links, special files, unsafe
+paths, and changed size/digest evidence fail capture rather than silently passing.
+Files outside the task directory are not exported.
+
+The controller saves immutable files beneath each task's
+`evaluation/candidate-*/files/` directory and writes `manifest.json` with
+`schema_version=1`, `complete=true`, `evaluation=observation-only`,
+`prompt_sha256`, and a `files` array of `path`, `size_bytes`, `sha256`, and
+controller `local_path` entries. Paths are relative to the task directory;
+an empty array is valid. `evaluation.artifact` identifies this manifest and its
+digest. A complete capture does not prove the instruction was fulfilled.
+
+No separate verifier Sandbox is created. Successful capture records
+`evaluation.status=not_enabled` and `verifier_status=not_needed`; legacy numeric
+`score`/`reward` fields remain zero and must be displayed as **unscored**, not a
+zero-quality result or a pass. A completed occurrence remains `validated=false`
+and does not count as verified throughput or Goodput. The generic
+`VerifierDuration` timing field measures capture in this mode, not quality
+verification. Keep Huawei's verifier-egress assumption disabled for this mode;
+it performs no verifier network check. Harness stop, Bridge revocation, errors,
+and owned-Sandbox cleanup still retain their usual meaning.
 
 ### Cloud runtime inputs and credentials
 
@@ -1578,3 +1750,11 @@ Changing the main agent's generation settings does not change FACT requests.
 - `harness.voice_transcribe`: see the [voice guide](voice_mode.md).
 - `bridge.retain_raw_log`: defaults to false. Enabling it retains sensitive,
   replayable SSH input; see [run artifacts](run-results.md#bridge-evidence).
+
+## CCE benchmark console
+
+The [CCE console](../deploy/cce/console/README.md) uses an independent, stateless `aries-console` Deployment and ClusterIP Service for the dashboard. It submits administrator-owned catalog profiles or custom prompt tasks to the execution API in `aries-controller`'s `executor` container, which starts the native `aries cloud` process and owns the persistent run state. The frontend uses ordinary Pod networking and mounts no credentials, native CLI, run-data PVC or ServiceAccount token. A separate `aries-gateway` Deployment handles HTTPS and authentication; the gateway and controller retain the same-node host-network/loopback arrangement. Code, UI and catalog use immutable ConfigMaps; execution data remains in the dedicated `aries-runs` PVC subdirectory. `install.py --frontend-only` updates the UI without restarting the executor or gateway. Record uses the real model; Strict Replay uses a pinned Tape. Execution remains serial through confirmed native cleanup and adapter restoration; frontend replicas do not increase benchmark concurrency. Fixed Huawei benchmarks requiring verifier egress assumptions need explicit per-launch acknowledgment; observation-only custom tasks do not claim independent quality verification. See the guide for deployment and evidence boundaries.
+
+## Internal CCE replay transfer
+
+For a new internal CCE / AgentSphere environment, use the [portable replay handoff](../deploy/cce/portable/README.md). It preserves the original Tape, prompt, native Harness image/source/lock and execution budgets, records explicit environment replacements, and generates a fresh paused CLI core deployment with separate credentials and a new ownership ledger. The current transfer keeps CCE and Harness on amd64 while selecting an explicitly verified ARM sandbox template. `prepare` only writes artifacts; `preflight` invokes native offline `--validate-replay`. Start with the archived Strict `merge-ranges-portable-v1` smoke input before the custom PPT trajectory; actual cloud execution remains an explicit operator action. Existing Console historical jobs and adapter ledgers are not portable cluster state. Native tool network/dependency requirements and private-CA trust must be satisfied inside the target environment before claiming end-to-end readiness.

@@ -1,0 +1,38 @@
+{
+  "name": "openclaw-agentsphere-external-record-cce",
+  "agent_type": "openclaw",
+  "placement": "external",
+  "sandbox_backend": "huawei-agentsphere",
+  "versions_file": "/app/configs/versions.json",
+  "output_dir": "/app/runs",
+  "harness": {
+    "openclaw_path": "/usr/local/bin/openclaw",
+    "openclaw_version": "2026.7.1",
+    "ssh_client_path": "/app/bin/aries-ssh-client",
+    "backend": "kubernetes",
+    "kubernetes": {
+      "namespace": "aries-cce",
+      "node_selector": {
+        "kubernetes.io/hostname": "192.168.0.119"
+      },
+      "kubectl_path": "/usr/local/bin/kubectl",
+      "prometheus_url": "http://aries-prometheus:9090",
+      "host_network": true,
+      "image_pull_secret": "aries-native-registry"
+    }
+  },
+  "model": {
+    "mode": "record",
+    "tool_call_id_dialect": "openclaw-2026.7.1",
+    "max_turns": 32
+  },
+  "execution": {
+    "concurrency": 1,
+    "attempts": 1,
+    "task_timeout": "5m",
+    "verifier_timeout": "1m"
+  },
+  "sandbox": {
+    "token_env": "ARIES_HUAWEI_ADAPTER_TOKEN"
+  }
+}

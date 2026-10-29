@@ -1,0 +1,26 @@
+{
+  "namespace": "aries-internal-arm",
+  "node": "REPLACE_INTERNAL_AMD64_NODE_HOSTNAME",
+  "storage_class": "REPLACE_INTERNAL_RWO_STORAGECLASS",
+  "model_origin": "https://REPLACE_INTERNAL_REPLAY_MODEL_DOMAIN",
+  "sandbox_template": "REPLACE_INTERNAL_ARM_TEMPLATE:REPLACE_BUILD_ID",
+  "sandbox_architecture": "arm64",
+  "assume_network_isolation": false,
+  "replay_policy": "workload",
+  "timing": "zero",
+  "images": {
+    "runner": "REPLACE_IMPORTED_RUNNER_REFERENCE@sha256:REPLACE_DIGEST",
+    "huawei_adapter": "REPLACE_IMPORTED_HUAWEI_ADAPTER_REFERENCE@sha256:REPLACE_DIGEST",
+    "caddy": "REPLACE_IMPORTED_CADDY_REFERENCE@sha256:REPLACE_DIGEST"
+  },
+  "expected_sha256": {
+    "tape": "REPLACE_TRANSFER_MANIFEST_SHA256",
+    "source_profile": "REPLACE_TRANSFER_MANIFEST_SHA256",
+    "versions": "REPLACE_TRANSFER_MANIFEST_SHA256",
+    "aries": "REPLACE_TRANSFER_MANIFEST_SHA256"
+  },
+  "tls_secret": "replay-model-tls",
+  "adapter_secret": "replay-agentsphere-settings",
+  "runs_size": "20Gi",
+  "ledger_size": "1Gi"
+}

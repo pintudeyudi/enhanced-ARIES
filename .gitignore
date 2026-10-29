@@ -90,3 +90,24 @@ kubeconfig
 /docker/
 /Dockerfile
 /.dockerignore
+
+# Operator credentials and downloaded cluster certificates are never source.
+env.rtf
+/k8s-cert/
+
+# Generated CCE release records, UI evidence and private migration payloads.
+# Deployment recipes, documentation, locks and *.example files remain tracked.
+/deploy/cce/console/runtime-build.json
+/deploy/cce/console/ui-proof/
+/deploy/cce/console/*.log
+/deploy/cce/console/*.exit
+/deploy/cce/portable/generated/
+/deploy/cce/portable/private/
+/deploy/cce/portable/artifacts/
+/deploy/cce/portable/payload/
+/deploy/cce/portable/downloads/
+/deploy/cce/portable/*.tar
+/deploy/cce/portable/*.tar.gz
+/deploy/cce/portable/*.oci
+/deploy/cce/portable/*.oci.tar
+/deploy/cce/portable/*.log

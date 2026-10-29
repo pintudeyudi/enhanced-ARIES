@@ -30,6 +30,7 @@ type CloudAttempt struct {
 	RunID, LogicalID, OccurrenceID, OutputDir string
 	Model                                     core.ModelConfig
 	AccessToken                               []byte
+	ReplayPromptContext                       json.RawMessage
 	OnHarnessRunReturned                      func()
 }
 
@@ -90,12 +91,9 @@ func runCloud(ctx context.Context, profilePath string, stdout io.Writer, depende
 	}
 	var tape *modelreplay.Tape
 	if cfg.Model.Mode == "replay" {
-		tape, err = modelreplay.Load(cfg.Model.TapeFile)
+		tape, err = loadCloudReplay(cfg)
 		if err != nil {
 			return err
-		}
-		if tape.Identity.Placement != cfg.Placement || tape.Identity.HarnessVersion != cfg.HarnessVersion() || tape.Model != cfg.Model.ID || tape.ToolCallIDDialect != cfg.Model.ToolCallIDDialect || tape.HistoryDialect != cloudHistoryDialect(cfg) {
-			return errors.New("replay tape must match placement, native harness version, configured model and declared dialects")
 		}
 	}
 	runID := newRunID(time.Now(), cfg.Name)
@@ -168,6 +166,9 @@ func runCloud(ctx context.Context, profilePath string, stdout io.Writer, depende
 			ids := make([]string, cfg.Execution.Attempts)
 			for i := range ids {
 				ids[i] = cfg.Workload
+				if cfg.CustomPrompt != nil {
+					ids[i] += "-" + cfg.CustomPrompt.SHA256
+				}
 				if cfg.Benchmark != nil {
 					ids[i] = cfg.Benchmark.LogicalTaskID()
 				}
@@ -202,6 +203,10 @@ func runCloud(ctx context.Context, profilePath string, stdout io.Writer, depende
 }
 
 func runCloudAttempt(ctx context.Context, cfg config.CloudConfig, runID, root string, occurrence taskOccurrence, tape *modelreplay.Tape, mux *cloudModelProxy, cloud CloudRun, lookup func(string) ([]byte, bool)) (result core.RunResult, returnErr error) {
+	replayContext, err := jiuwenReplayPromptContext(cfg, tape)
+	if err != nil {
+		return result, err
+	}
 	var entropy [48]byte
 	if _, err := rand.Read(entropy[:]); err != nil {
 		return result, err
@@ -275,7 +280,7 @@ func runCloudAttempt(ctx context.Context, cfg config.CloudConfig, runID, root st
 		result.ModelSessions = append(result.ModelSessions, sessionResult)
 		returnErr = errors.Join(returnErr, closeErr)
 	}()
-	experiment, err := cloud.NewAttempt(ctx, CloudAttempt{RunID: runID, LogicalID: occurrence.logicalID, OccurrenceID: occurrence.executionID, OutputDir: root,
+	experiment, err := cloud.NewAttempt(ctx, CloudAttempt{ReplayPromptContext: replayContext, RunID: runID, LogicalID: occurrence.logicalID, OccurrenceID: occurrence.executionID, OutputDir: root,
 		Model: cfg.CoreModel(publicURL, "ARIES_MODEL_PROXY_ACCESS_TOKEN"), AccessToken: token, OnHarnessRunReturned: proxy.CloseAdmission})
 	defer func() {
 		if experiment.Close != nil {

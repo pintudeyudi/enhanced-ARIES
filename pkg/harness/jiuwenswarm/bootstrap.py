@@ -112,6 +112,11 @@ def stage():
     home.mkdir(mode=0o700)
     os.chown(home, 60000, 60000)
     write(runtime / "launch.py", spec.pop("bootstrap"), 0o555, 0)
+    replay_source = spec.pop("replay_prompt_context_source", None)
+    if spec.get("replay_prompt_context"):
+        if not replay_source or spec["replay_prompt_context"].get("runtime_dir") != str(runtime):
+            raise RuntimeError("replay prompt context does not match the private runtime")
+        write(runtime / "replay_prompt_context.py", replay_source, 0o444, 0)
     audit = spec.pop("native_audit")
     process_extension = spec.pop("native_process_extension", None)
     remote_sources = spec.pop("remote_sources", {})
@@ -243,6 +248,12 @@ def run():
              "uid": os.geteuid(), "pid": os.getpid(),
              "measurement_scope": "configuration_before_agent_start"}
     write(home / "prepared.json", json.dumps(proof))
+    if spec.get("replay_prompt_context"):
+        # The binding must be installed inside the exec'd Agent process, after
+        # native dotenv/compatibility setup and before its main() accepts work.
+        os.execv(spec["python_path"], [spec["python_path"],
+                 str(runtime / "replay_prompt_context.py"), str(runtime / "spec.json"),
+                 "--port", "18865", "--dotenv", str(env_file)])
     os.execv(spec["python_path"], [spec["python_path"], "-m",
              "jiuwenswarm.server.app_agentserver", "--port", "18865", "--dotenv", str(env_file)])
 

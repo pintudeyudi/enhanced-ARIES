@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#102725">
+  <title>ARIES · Benchmark 控制台</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <aside class="sidebar" aria-label="主导航">
+    <a class="brand" href="#overview" aria-label="ARIES 工作台">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m6 24 10-18 10 18M11 19h10"/></svg></span>
+      <span>ARIES<span class="brand-subtitle">BENCHMARK CONSOLE</span></span>
+    </a>
+    <div class="sidebar-label">实验管理</div>
+    <nav>
+      <a class="nav-item active" href="#overview" data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>运行工作台</a>
+      <a class="nav-item" href="#custom" data-view="custom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6m-3-3h6M4 11v10h16V11M8 15h8m-8 3h5M19 3v4m-2-2h4"/></svg>自定义任务</a>
+      <a class="nav-item" href="#runs" data-view="runs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></svg>运行记录<span class="nav-count" id="nav-run-count">—</span></a>
+      <a class="nav-item" href="#tapes" data-view="tapes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/><path d="M8 13h8m-9 6 1-3h8l1 3"/></svg>Tape 资产<span class="nav-count" id="nav-tape-count">—</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="environment-label"><span class="dot muted" id="sidebar-health"></span><span id="sidebar-environment">CCE 环境</span></div>
+      <p>受保护的研究环境</p>
+      <div class="sidebar-version" id="sidebar-version">ARIES / CCE</div>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">控制台 <span>/</span> <strong id="breadcrumb-current">运行工作台</strong></div>
+      <div class="topbar-right"><span class="connection" id="connection-state"><span class="dot muted"></span>正在连接</span><button type="button" class="icon-button" id="refresh-button" aria-label="刷新数据" title="刷新数据"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 17.9 17"/></svg></button><span class="user-avatar" aria-label="研究环境">A</span></div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <div id="global-error" class="alert error" role="alert" hidden></div>
+      <div id="notice" class="alert info" role="status" hidden></div>
+
+      <section class="view" id="view-overview" aria-labelledby="overview-title">
+        <div class="page-heading"><div><div class="eyebrow">WORKSPACE / 工作台</div><h1 id="overview-title">运行工作台</h1><p>启动云 sandbox 基准测试，追踪执行、评分与清理结果。</p></div><div class="heading-meta"><span class="badge neutral" id="execution-policy">正在读取运行策略</span><span id="updated-at">等待首次同步</span></div></div>
+        <div class="metrics-grid" id="metrics-grid" aria-label="运行概况">
+          <div class="metric-card"><span class="metric-label">运行中</span><div class="metric-value" id="metric-active">—</div><span class="metric-description" id="metric-active-description">等待环境状态</span><span class="metric-icon" aria-hidden="true">↗</span></div>
+          <div class="metric-card"><span class="metric-label">可用配置</span><div class="metric-value" id="metric-profiles">—</div><span class="metric-description">已就绪的 benchmark 配置</span><span class="metric-icon" aria-hidden="true">▦</span></div>
+          <div class="metric-card"><span class="metric-label">完成运行</span><div class="metric-value" id="metric-completed">—</div><span class="metric-description" id="metric-completed-description">当前可见记录</span><span class="metric-icon" aria-hidden="true">✓</span></div>
+          <div class="metric-card"><span class="metric-label">可用 Tape</span><div class="metric-value" id="metric-tapes">—</div><span class="metric-description">录制内容用于后续回放</span><span class="metric-icon" aria-hidden="true">◎</span></div>
+        </div>
+
+        <div class="section-heading"><div><h2>Benchmark 配置</h2><p>选择已有配置，执行参数由服务端统一管理。</p></div><span class="subtle" id="profile-count">正在加载</span></div>
+        <div id="profile-catalog" class="profile-grid"><div class="empty-state compact"><span class="loading-spinner"></span><p>正在读取配置目录…</p></div></div>
+
+        <div class="launch-grid">
+          <section class="panel launch-panel" aria-labelledby="launch-title">
+            <div class="panel-header"><div><span class="section-index">01</span><h2 id="launch-title">配置本次运行</h2></div><span class="badge neutral">JIUWEN HARNESS</span></div>
+            <form id="launch-form">
+              <div class="form-grid">
+                <label class="field">工作负载<select id="workload-select" name="workload" disabled><option>正在加载…</option></select></label>
+                <label class="field">Sandbox 平台<select id="provider-select" name="provider" disabled><option>正在加载…</option></select></label>
+                <label class="field">Harness<select id="harness-select" name="harness" disabled><option>正在加载…</option></select></label>
+                <label class="field">运行方式<select id="mode-select" name="mode" disabled><option>正在加载…</option></select></label>
+              </div>
+              <label class="field profile-field">运行配置<select id="profile-select" name="profile_id" disabled><option>请等待配置加载</option></select></label>
+              <div id="selected-profile-info" class="profile-summary"><p class="subtle">选择配置后，查看资源与运行说明。</p></div>
+              <div id="run-confirmations" class="confirmations" hidden>
+                <label class="check-row"><input id="cost-ack" type="checkbox"><span id="cost-ack-text">我确认本次运行会创建云 sandbox 并产生相应资源消耗。</span></label>
+                <label class="check-row isolation-row" id="isolation-ack-row" hidden><input id="isolation-ack" type="checkbox"><span>本次接受“评分网络隔离未验证”的限制，并在结果中保留该标记。</span></label>
+              </div>
+              <div id="launch-error" class="form-error" role="alert" hidden></div>
+              <div class="launch-footer"><p id="launch-hint">环境连接后可配置运行。</p><button class="button primary" id="launch-button" type="submit" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg><span>启动 benchmark</span></button></div>
+            </form>
+          </section>
+
+          <section class="panel current-panel" aria-labelledby="current-title"><div class="panel-header"><div><span class="section-index">02</span><h2 id="current-title">当前运行</h2></div><span id="current-status" class="badge neutral">等待数据</span></div><div id="current-run-content" class="current-run-content"><div class="empty-state"><span class="loading-spinner"></span><h3>连接运行环境</h3><p>状态同步后，这里会显示当前执行进度。</p></div></div><div class="panel-bottom-note"><span class="dot teal"></span>每 5 秒同步 · 任务由 CCE 后端执行</div></section>
+        </div>
+
+        <section class="panel recent-panel" aria-labelledby="recent-title"><div class="panel-header"><div><h2 id="recent-title">最近运行</h2><span class="subtle">执行结果与可追溯证据</span></div><a class="text-link" href="#runs">全部记录 <span aria-hidden="true">↗</span></a></div><div id="recent-runs"></div></section>
+      </section>
+
+      <section class="view" id="view-custom" aria-labelledby="custom-title" hidden>
+        <div class="page-heading"><div><div class="eyebrow">CUSTOM TASK / 自定义任务</div><h1 id="custom-title">把任务交给 Harness</h1><p>直接描述要完成的工作，或从模板开始编辑。Agent 将在云 sandbox 中执行。</p></div><span class="badge warning">真实模型 · 录制</span></div>
+        <div class="custom-layout">
+          <section class="panel custom-editor" aria-labelledby="custom-editor-title">
+            <div class="panel-header"><div><h2 id="custom-editor-title">任务内容</h2><span class="subtle">模板填入后可继续修改</span></div><span class="badge neutral" id="custom-capability-status">等待服务端状态</span></div>
+            <form id="custom-form">
+              <label class="field">任务名称 <span class="optional-label">可选</span><input id="custom-name" name="task_name" type="text" maxlength="120" placeholder="例如：制作一份云 sandbox 性能分析 PPT" autocomplete="off"></label>
+              <label class="field prompt-field" for="custom-prompt">任务提示词<span class="field-help">写清目标与检查要求；产物请保存到当前任务目录的 output/ 中。</span></label>
+              <textarea id="custom-prompt" name="prompt" rows="14" placeholder="例如：请制作一份 8 页中文 PPT，介绍大模型 Agent 的工作原理。包含架构图、一次工具调用示例与总结；将 PPTX、PDF 及检查报告保存到任务输出目录。" aria-describedby="prompt-limit custom-quality-note" spellcheck="false"></textarea>
+              <div class="prompt-toolbar"><span id="custom-template-label">自由编写任务</span><button class="text-button" id="undo-template" type="button" hidden>撤销填入</button><span id="prompt-limit">0 / 8,192 字节</span></div>
+              <div id="prompt-error" class="form-error" role="alert" hidden></div>
+              <label class="field custom-runtime-field">执行配置<select id="custom-profile-select" disabled><option value="">等待后端提供自定义任务配置</option></select></label>
+              <div class="profile-summary" id="custom-profile-info"><p class="subtle">执行能力与可用状态由后端提供。模板本身不代表环境已安装所需依赖。</p></div>
+              <p class="quality-note" id="custom-quality-note">执行完成不代表产物质量合格。请在任务中写明检查方式，并在运行后检查实际产物。更改任务提示词需要新录制，不能套用旧 Tape 回放。</p>
+              <div class="confirmations">
+                <label class="check-row"><input id="custom-cost-ack" type="checkbox"><span>我确认真实调用大模型并创建云 sandbox，接受本次模型与云资源消耗。</span></label>
+                <label class="check-row isolation-row" id="custom-isolation-row" hidden><input id="custom-isolation-ack" type="checkbox"><span>本次接受“评分网络隔离未验证”的限制，并在结果中保留该标记。</span></label>
+              </div>
+              <div id="custom-launch-error" class="form-error" role="alert" hidden></div>
+              <div class="launch-footer"><p id="custom-launch-hint">先编写任务，后端就绪后可启动。</p><button class="button primary" id="custom-launch-button" type="submit" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6z"/></svg><span>启动自定义任务</span></button></div>
+            </form>
+          </section>
+          <aside class="template-library" aria-labelledby="template-title">
+            <div class="section-heading"><div><h2 id="template-title">从一个任务开始</h2><p>点选仅填入提示词，不会立即运行。</p></div><span class="subtle" id="template-count">等待配置</span></div>
+            <div class="template-filters" id="template-filters" aria-label="模板类别"></div>
+            <div id="prompt-templates" class="prompt-template-grid"></div>
+            <p class="template-footnote">模板是可编辑的任务建议。CPU、文件、网络等标签描述工作内容，不是已测得的性能瓶颈。</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-runs" aria-labelledby="runs-title" hidden><div class="page-heading"><div><div class="eyebrow">EXPERIMENTS / 运行记录</div><h1 id="runs-title">每次运行，都有据可查</h1><p>查看任务状态、阶段耗时、日志和清理结果。</p></div><a href="#overview" class="button primary">新建运行 <span aria-hidden="true">＋</span></a></div><section class="panel"><div class="panel-header history-toolbar"><div><h2>运行历史</h2><span id="history-count" class="subtle">—</span></div><label class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="run-search" type="search" placeholder="搜索名称或运行 ID" aria-label="搜索运行记录"></label></div><div id="all-runs"></div></section></section>
+
+      <section class="view" id="view-tapes" aria-labelledby="tapes-title" hidden><div class="page-heading"><div><div class="eyebrow">REPLAY ASSETS / 回放资产</div><h1 id="tapes-title">Tape 资产</h1><p>使用已录制的模型响应驱动回放，sandbox 工具仍真实执行。</p></div><span class="badge neutral">服务端管理</span></div><div class="info-strip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.01"/></svg><p>Tape 需要与工作负载、Harness 和回放模式匹配。可启动的组合以配置目录为准。</p></div><div id="tape-list" class="tape-grid"><div class="empty-state"><span class="loading-spinner"></span><p>正在读取 Tape…</p></div></div></section>
+
+      <footer class="page-footer"><span>ARIES · 运行可追踪，结果可复现</span><span id="footer-environment">CCE / Cloud Sandbox</span></footer>
+    </main>
+  </div>
+
+  <dialog id="run-dialog" class="run-dialog" aria-labelledby="detail-title"><div class="dialog-topbar"><div><div class="eyebrow">RUN DETAILS</div><h2 id="detail-title">运行详情</h2></div><button class="icon-button" id="close-detail" aria-label="关闭运行详情" type="button">✕</button></div><div id="detail-content" class="detail-content"></div><div class="dialog-footer"><span id="detail-sync" class="subtle">状态自动同步</span><button id="cancel-run-button" class="button danger" type="button" hidden>取消运行</button></div></dialog>
+  <dialog id="report-dialog" class="run-dialog report-dialog" aria-labelledby="report-title"><div class="dialog-topbar"><div><div class="eyebrow">PERFORMANCE / 执行证据</div><h2 id="report-title">性能报告 · 工具耗时</h2></div><button class="icon-button" id="close-report" aria-label="关闭性能报告" type="button">✕</button></div><div id="report-content" class="detail-content"></div><div class="dialog-footer report-footer"><span id="report-sync" class="subtle">按需读取运行证据</span><div class="report-actions"><button id="report-run-artifacts" type="button" class="button secondary">下载运行产物</button><button id="report-run-detail" type="button" class="button secondary">运行详情</button><button id="refresh-report" type="button" class="button secondary">刷新报告</button><a id="download-report" class="button primary" hidden>下载报告 JSON</a></div></div></dialog>
+  <dialog id="cancel-dialog" class="confirm-dialog" aria-labelledby="cancel-title"><h2 id="cancel-title">取消这次运行？</h2><p>取消请求会交由后端处理。请继续关注清理状态，确认临时资源已释放。</p><div id="cancel-error" class="form-error" role="alert" hidden></div><div class="confirm-dialog-actions"><button class="button secondary" id="keep-run-button" type="button">继续运行</button><button class="button danger" id="confirm-cancel-button" type="button">确认取消</button></div></dialog>
+  <dialog id="replay-dialog" class="run-dialog replay-dialog" aria-labelledby="replay-title"><div class="dialog-topbar"><div><div class="eyebrow">REPLAY / 重复实验</div><h2 id="replay-title">回放本次任务</h2></div><button class="icon-button" id="close-replay" aria-label="关闭回放配置" type="button">✕</button></div><div class="detail-content"><div class="model-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg><div><strong>读取已录制的模型响应，真实执行 sandbox 工具</strong><p>不调用真实大模型；会创建新的云 sandbox 并消耗云资源。结果单独保存，保留与原始录制的关联。</p></div></div><div id="replay-evidence" aria-live="polite"></div><form id="replay-form"><label class="field">回放策略<select id="replay-policy"><option value="workload">固定工具轨迹（性能测试）</option><option value="strict">严格一致（结果复现）</option></select></label><p id="replay-policy-note" class="timing-footnote"></p><label class="field">模型响应节奏<select id="replay-timing"><option value="zero">Zero · 去掉模型等待（性能对比推荐）</option><option value="recorded">Recorded · 保留录制时的响应节奏</option></select></label><p class="timing-footnote">策略以本次选择为准，失败不会自动降级或调用真实模型。Zero 回放请先建立同策略、同节奏基线，不要与原始录制总耗时直接比较。</p><label class="check-row"><input id="replay-cost-ack" type="checkbox"><span>我确认创建云 sandbox 并真实执行录制中的工具操作，接受本次云资源消耗。</span></label><div id="replay-error" class="form-error" role="alert" hidden></div><div class="launch-footer"><p id="replay-hint">正在核验原始输入与 Tape…</p><button class="button primary" id="replay-launch-button" type="submit" disabled>开始回放</button></div></form></div><div class="dialog-footer"><span class="subtle">输入、Tape 与资源配置固定为原始录制</span><button id="refresh-replay" type="button" class="button secondary">重新核验</button></div></dialog>
+</body>
+</html>

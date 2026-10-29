@@ -27,6 +27,7 @@ type ExternalOptions struct {
 	Bridge                                        *RemoteBridge
 	Workdir, SourceDir, PythonPath, ModelProxyURL string
 	ProxyAccessToken                              []byte
+	ReplayPromptContext                           json.RawMessage
 	ObservationLevel                              performance.ObservationLevel
 }
 
@@ -50,7 +51,7 @@ func NewExternal(options ExternalOptions) (*External, error) {
 	}
 	native, err := newNativeRuntime(EmbeddedOptions{OutputDir: options.Runtime.OutputDir, Workdir: options.Workdir,
 		SourceDir: options.SourceDir, PythonPath: options.PythonPath, ModelProxyURL: options.ModelProxyURL,
-		ProxyAccessToken: options.ProxyAccessToken, ObservationLevel: options.ObservationLevel,
+		ProxyAccessToken: options.ProxyAccessToken, ReplayPromptContext: options.ReplayPromptContext, ObservationLevel: options.ObservationLevel,
 		StartTimeout: options.Runtime.StartTimeout, CleanupTimeout: options.Runtime.CleanupTimeout})
 	if err != nil {
 		return nil, err
@@ -102,7 +103,7 @@ func (e *External) Start(ctx context.Context, request core.HarnessRequest) error
 	if err != nil {
 		return err
 	}
-	e.requestPrefix, e.runtimeDir = "aries-"+id, "/run/aries-jiuwen-"+id
+	e.requestPrefix, e.runtimeDir = "aries-"+id, e.runtimeDirectory(id)
 	e.artifactDir = filepath.Join(e.options.OutputDir, request.TaskID, "harness")
 	if err := privatefiles.EnsureDirectory(e.artifactDir); err != nil {
 		return err
@@ -143,11 +144,13 @@ func (e *External) Start(ctx context.Context, request core.HarnessRequest) error
 		}
 		sources[name] = string(raw)
 	}
-	stage, err := json.Marshal(map[string]any{"source_dir": e.options.SourceDir, "python_path": e.options.PythonPath,
+	stageSpec := map[string]any{"source_dir": e.options.SourceDir, "python_path": e.options.PythonPath,
 		"workdir": e.options.Workdir, "model_proxy_url": e.options.ModelProxyURL, "proxy_token": string(e.credentials.Get("proxy")),
 		"model": request.Model.Model, "bootstrap": bootstrap, "native_observation": nativeSpansEnabled(e.options.ObservationLevel),
 		"native_audit": nativeAudit, "observation_binding": map[string]any{"schema_version": 1, "run_id": request.RunID, "task_id": request.TaskID},
-		"remote_binding": binding, "remote_sources": sources})
+		"remote_binding": binding, "remote_sources": sources}
+	e.stageReplayPromptContext(stageSpec)
+	stage, err := json.Marshal(stageSpec)
 	if err != nil {
 		return err
 	}
@@ -358,7 +361,7 @@ assert proof['uid']==60000 and proof['sandbox_enabled'] is True and proof['sandb
 assert proof['sandbox_startup_mode']=='external' and proof['skill_selection'] is False
 process=pathlib.Path('/proc')/str(proof['pid']); assert process.stat().st_uid==60000
 proof['process_start_ticks']=(process/'stat').read_text().rsplit(')',1)[1].split()[19]
-proof['placement']='external'; proof['containment']='dedicated_docker_container'
+proof['placement']='external'; proof['containment']='dedicated_agent_runtime'
 print(json.dumps(proof))
 `
 

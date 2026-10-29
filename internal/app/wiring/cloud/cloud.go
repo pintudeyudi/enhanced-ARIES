@@ -41,7 +41,7 @@ type preparedRun struct {
 	logger                   *logrus.Logger
 	placement                core.RuntimePlacement
 	network                  deployment.RunEnvironment
-	transport                *dockerdeployment.Manager
+	transport                deployment.Deployment
 	attempts                 map[string]*attempt
 	catalog                  *terminalbench.Benchmark
 	binding                  *e2b.TaskTemplateBinding
@@ -49,8 +49,8 @@ type preparedRun struct {
 	closed                   bool
 }
 
-// Prepare owns the external harness network only. Cloud allocations remain owned
-// by each occurrence; embedded placement never constructs a Docker transport.
+// Prepare owns the external harness attachment only. Cloud allocations remain owned
+// by each occurrence; embedded placement never constructs a local transport.
 func Prepare(ctx context.Context, cfg config.CloudConfig, runID, outputRoot string, lookup func(string) ([]byte, bool), logger *logrus.Logger) (app.CloudRun, error) {
 	if err := harness.ValidateRunID("cloud", runID); err != nil {
 		return app.CloudRun{}, err
@@ -92,7 +92,7 @@ func Prepare(ctx context.Context, cfg config.CloudConfig, runID, outputRoot stri
 	if cfg.Placement == "external" {
 		ip := net.ParseIP(cfg.Harness.BridgeHost)
 		if ip == nil || !ip.IsPrivate() || ip.IsLoopback() || ip.IsUnspecified() {
-			return app.CloudRun{}, errors.New("external Docker harness requires the ECS private bridge bind IP")
+			return app.CloudRun{}, errors.New("external harness requires a private bridge bind IP reachable from the Agent runtime")
 		}
 		if cfg.AgentType == "openclaw" {
 			if !filepath.IsAbs(cfg.Harness.SSHClientPath) {
@@ -110,14 +110,15 @@ func Prepare(ctx context.Context, cfg config.CloudConfig, runID, outputRoot stri
 		if cfg.AgentType == "jiuwenswarm" {
 			image = cfg.Harness.JiuwenImage
 		}
-		if err := dockerdeployment.PullImages(ctx, cfg.Harness.DockerSocket, []string{image}); err != nil {
-			return app.CloudRun{}, err
+		if cfg.Harness.EffectiveBackend() == "docker" {
+			if err := dockerdeployment.PullImages(ctx, cfg.Harness.DockerSocket, []string{image}); err != nil {
+				return app.CloudRun{}, err
+			}
 		}
-		p.transport, err = dockerdeployment.New(dockerdeployment.Options{Socket: cfg.Harness.DockerSocket, Logger: logger})
+		p.transport, p.network, err = p.newRunTransport()
 		if err != nil {
 			return app.CloudRun{}, err
 		}
-		p.network = p.transport.NewRunEnvironment(runID)
 		p.placement, err = p.network.Start(ctx)
 		if err != nil {
 			return app.CloudRun{Close: p.close}, errors.Join(err, p.close(context.Background()))
@@ -184,8 +185,12 @@ func (p *preparedRun) newAttempt(ctx context.Context, request app.CloudAttempt) 
 		workdir = p.binding.Workdir
 		commandEnv = p.binding.DefaultEnvironment()
 	} else {
+		var prompt *codingcase.CustomPrompt
+		if p.config.CustomPrompt != nil {
+			prompt = &codingcase.CustomPrompt{Instruction: p.config.CustomPrompt.Instruction, SHA256: p.config.CustomPrompt.SHA256, Evaluation: p.config.CustomPrompt.Evaluation}
+		}
 		benchmark, err = codingcase.New(codingcase.Options{TaskID: request.OccurrenceID, Workload: p.config.Workload, Template: p.config.Sandbox.Template, OutputDir: root,
-			TaskTimeout: p.config.Execution.TaskTimeout, VerifierTimeout: p.config.Execution.VerifierTimeout})
+			CustomPrompt: prompt, TaskTimeout: p.config.Execution.TaskTimeout, VerifierTimeout: p.config.Execution.VerifierTimeout})
 	}
 	if err != nil {
 		return fail(err)
@@ -201,7 +206,7 @@ func (p *preparedRun) newAttempt(ctx context.Context, request app.CloudAttempt) 
 				return fail(err)
 			}
 			a.bridge = bridge
-			transport, err := dockerdeployment.New(dockerdeployment.Options{Socket: p.config.Harness.DockerSocket, Logger: p.logger})
+			transport, err := p.newHarnessTransport()
 			if err != nil {
 				return fail(err)
 			}
@@ -209,7 +214,7 @@ func (p *preparedRun) newAttempt(ctx context.Context, request app.CloudAttempt) 
 				Deployment: transport, Image: p.config.Harness.JiuwenImage, OutputDir: root,
 				APIKeyLookup: a.lookupProxy, Logger: p.logger, CleanupTimeout: cleanupTimeout, AgentTimeout: p.config.Execution.TaskTimeout},
 				Bridge: bridge, Workdir: workdir, SourceDir: p.config.Harness.JiuwenSourceDir, PythonPath: p.config.Harness.JiuwenPythonPath,
-				ModelProxyURL: model.BaseURL, ProxyAccessToken: a.proxyToken, ObservationLevel: level})
+				ModelProxyURL: model.BaseURL, ProxyAccessToken: a.proxyToken, ReplayPromptContext: request.ReplayPromptContext, ObservationLevel: level})
 			if err != nil {
 				return fail(errors.Join(err, transport.Close()))
 			}
@@ -217,7 +222,7 @@ func (p *preparedRun) newAttempt(ctx context.Context, request app.CloudAttempt) 
 		} else {
 			embedded, err := jiuwenswarm.NewEmbedded(jiuwenswarm.EmbeddedOptions{OutputDir: root, Workdir: workdir,
 				SourceDir: p.config.Harness.JiuwenSourceDir, PythonPath: p.config.Harness.JiuwenPythonPath, ModelProxyURL: model.BaseURL,
-				ProxyAccessToken: a.proxyToken, GuestEndpoint: guestEndpoint, CleanupTimeout: cleanupTimeout, ObservationLevel: level})
+				ProxyAccessToken: a.proxyToken, ReplayPromptContext: request.ReplayPromptContext, GuestEndpoint: guestEndpoint, CleanupTimeout: cleanupTimeout, ObservationLevel: level})
 			if err != nil {
 				return fail(err)
 			}
@@ -234,7 +239,7 @@ func (p *preparedRun) newAttempt(ctx context.Context, request app.CloudAttempt) 
 			if p.config.Harness.NativeObservationProtocol != "" {
 				nativeIdentity = &openclaw.NativeIdentityScope{ScopeID: p.runID + "/" + request.OccurrenceID, AgentSessionID: workloadInputs.SessionKey}
 			}
-			transport, err := dockerdeployment.New(dockerdeployment.Options{Socket: p.config.Harness.DockerSocket, Logger: p.logger})
+			transport, err := p.newHarnessTransport()
 			if err != nil {
 				return fail(err)
 			}
@@ -269,7 +274,7 @@ func (p *preparedRun) newAttempt(ctx context.Context, request app.CloudAttempt) 
 		}
 	}
 	if p.config.Placement == "external" && performance.ObservesResources(level) {
-		a.hostSource, err = dockerdeployment.NewResourceSource(dockerdeployment.ResourceOptions{RunID: p.runID, TaskIDs: []string{request.OccurrenceID}, DockerSocket: p.config.Harness.DockerSocket})
+		a.hostSource, err = p.newHarnessResources(request.OccurrenceID)
 		if err != nil {
 			return fail(err)
 		}
@@ -424,7 +429,7 @@ func (a *attempt) finishObservation() {
 		}
 	}
 	a.observer = raw
-	a.observer.Reason = "sample_count counts SDK snapshots, not independent samples; SDK operations, Docker host and SDK guest measurements are separate in cloud-observation.json"
+	a.observer.Reason = "sample_count counts SDK snapshots, not independent samples; SDK operations, external Agent runtime and SDK guest measurements are separate in cloud-observation.json"
 	a.observer.LogPaths = append(a.observer.LogPaths, host.LogPaths...)
 	a.observer.LogPaths = append(a.observer.LogPaths, operations.LogPaths...)
 	if nativeIdentity != nil {

@@ -197,6 +197,10 @@ func (manager *Manager) podManifest(request deployment.Request) ([]byte, error) 
 		"containers":                    []any{container},
 		"volumes":                       volumes,
 	}
+	if manager.options.HostNetwork {
+		spec["hostNetwork"] = true
+		spec["dnsPolicy"] = "ClusterFirstWithHostNet"
+	}
 	if manager.options.ServiceAccount != "" {
 		spec["serviceAccountName"] = manager.options.ServiceAccount
 	}
@@ -208,12 +212,16 @@ func (manager *Manager) podManifest(request deployment.Request) ([]byte, error) 
 	}
 	if len(stagingMounts) != 0 {
 		// The image's own user cannot create directories under root-owned
-		// paths, so a root init container hands the staging roots to it first.
+		// paths, so a root init container hands the staging roots and start
+		// gate to it first. Start writes the gate marker through kubectl exec,
+		// which runs as that same image user.
+		initMounts := append([]any{mounts[0]}, stagingMounts...)
+		ownedDirectories := append([]string{gateDirectory}, manager.options.StagingDirs...)
 		spec["initContainers"] = []any{map[string]any{
 			"name": "aries-staging", "image": manager.image(request.Image),
-			"command":         append([]string{"/bin/sh", "-c", `owner=$1; shift; chown "$owner" "$@"`, "aries-staging", manager.options.StagingOwner}, manager.options.StagingDirs...),
+			"command":         append([]string{"/bin/sh", "-c", `owner=$1; shift; chown "$owner" "$@"`, "aries-staging", manager.options.StagingOwner}, ownedDirectories...),
 			"securityContext": map[string]any{"runAsUser": 0},
-			"volumeMounts":    stagingMounts,
+			"volumeMounts":    initMounts,
 		}}
 	}
 	if len(manager.options.NodeSelector) != 0 {
@@ -255,6 +263,7 @@ type podObject struct {
 	Spec struct {
 		NodeName                     string `json:"nodeName"`
 		HostNetwork                  bool   `json:"hostNetwork"`
+		DNSPolicy                    string `json:"dnsPolicy"`
 		Hostname                     string `json:"hostname"`
 		HostPID                      bool   `json:"hostPID"`
 		HostIPC                      bool   `json:"hostIPC"`

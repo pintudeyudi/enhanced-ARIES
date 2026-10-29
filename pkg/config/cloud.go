@@ -24,19 +24,20 @@ const JiuwenLockSHA256 = "f28fbbd9b208bcf4f6e421818969ed2b6570f0648bed25c2ed15ee
 // CloudConfig is the bounded cloud sandbox coding workload. It shares Runner and the
 // occurrence scheduler with legacy profiles without claiming a Docker sandbox.
 type CloudConfig struct {
-	Name           string                `json:"name"`
-	AgentType      string                `json:"agent_type"`
-	Placement      string                `json:"placement"`
-	SandboxBackend string                `json:"sandbox_backend"`
-	Workload       string                `json:"workload,omitempty"`
-	Benchmark      *CloudBenchmarkConfig `json:"benchmark,omitempty"`
-	VersionsFile   string                `json:"versions_file"`
-	OutputDir      string                `json:"output_dir"`
-	Sandbox        CloudSandboxConfig    `json:"sandbox"`
-	Harness        CloudHarnessConfig    `json:"harness"`
-	Model          CloudModelConfig      `json:"model"`
-	Execution      CloudExecutionConfig  `json:"execution"`
-	Versions       Versions              `json:"-"`
+	Name           string                   `json:"name"`
+	AgentType      string                   `json:"agent_type"`
+	Placement      string                   `json:"placement"`
+	SandboxBackend string                   `json:"sandbox_backend"`
+	Workload       string                   `json:"workload,omitempty"`
+	CustomPrompt   *CloudCustomPromptConfig `json:"custom_prompt,omitempty"`
+	Benchmark      *CloudBenchmarkConfig    `json:"benchmark,omitempty"`
+	VersionsFile   string                   `json:"versions_file"`
+	OutputDir      string                   `json:"output_dir"`
+	Sandbox        CloudSandboxConfig       `json:"sandbox"`
+	Harness        CloudHarnessConfig       `json:"harness"`
+	Model          CloudModelConfig         `json:"model"`
+	Execution      CloudExecutionConfig     `json:"execution"`
+	Versions       Versions                 `json:"-"`
 }
 
 // HarnessVersion preserves existing OpenClaw tapes and pins Jiuwen independently.
@@ -97,21 +98,94 @@ type CloudSandboxConfig struct {
 }
 
 type CloudHarnessConfig struct {
-	OpenClawPath              string `json:"openclaw_path"`
-	OpenClawVersion           string `json:"openclaw_version"`
-	JiuwenSourceDir           string `json:"jiuwen_source_dir,omitempty"`
-	JiuwenPythonPath          string `json:"jiuwen_python_path,omitempty"`
-	JiuwenImage               string `json:"jiuwen_image,omitempty"`
-	SSHClientPath             string `json:"ssh_client_path,omitempty"`
-	BridgeHost                string `json:"bridge_host,omitempty"`
-	DockerSocket              string `json:"docker_socket,omitempty"`
-	NativeObservationProtocol string `json:"native_observation_protocol,omitempty"`
-	ToolOutputRenderer        string `json:"tool_output_renderer,omitempty"`
-	ReplayToolProtocol        string `json:"replay_tool_protocol,omitempty"`
+	Backend                   string                        `json:"backend,omitempty"`
+	Kubernetes                *CloudKubernetesHarnessConfig `json:"kubernetes,omitempty"`
+	OpenClawPath              string                        `json:"openclaw_path"`
+	OpenClawVersion           string                        `json:"openclaw_version"`
+	JiuwenSourceDir           string                        `json:"jiuwen_source_dir,omitempty"`
+	JiuwenPythonPath          string                        `json:"jiuwen_python_path,omitempty"`
+	JiuwenImage               string                        `json:"jiuwen_image,omitempty"`
+	SSHClientPath             string                        `json:"ssh_client_path,omitempty"`
+	BridgeHost                string                        `json:"bridge_host,omitempty"`
+	DockerSocket              string                        `json:"docker_socket,omitempty"`
+	NativeObservationProtocol string                        `json:"native_observation_protocol,omitempty"`
+	ToolOutputRenderer        string                        `json:"tool_output_renderer,omitempty"`
+	ReplayToolProtocol        string                        `json:"replay_tool_protocol,omitempty"`
+}
+
+// CloudKubernetesHarnessConfig places only the external Agent in Kubernetes.
+// Task and evaluation sandboxes remain owned by the selected cloud adapter.
+type CloudKubernetesHarnessConfig struct {
+	Namespace       string            `json:"namespace,omitempty"`
+	HostNetwork     bool              `json:"host_network,omitempty"`
+	NodeSelector    map[string]string `json:"node_selector,omitempty"`
+	ImagePullSecret string            `json:"image_pull_secret,omitempty"`
+	KubectlPath     string            `json:"kubectl_path,omitempty"`
+	PrometheusURL   string            `json:"prometheus_url,omitempty"`
+}
+
+// EffectiveBackend preserves existing profiles without adding a serialized
+// default; embedded placement never constructs either deployment backend.
+func (h CloudHarnessConfig) EffectiveBackend() string {
+	if h.Backend == "" {
+		return "docker"
+	}
+	return h.Backend
+}
+
+func (c CloudConfig) validateHarnessPlacement() error {
+	h := c.Harness
+	if c.Placement != "external" {
+		if h.Backend != "" || h.Kubernetes != nil {
+			return errors.New("harness.backend and kubernetes require external placement")
+		}
+		return nil
+	}
+	switch h.EffectiveBackend() {
+	case "docker":
+		if h.Kubernetes != nil {
+			return errors.New("harness.kubernetes requires backend=kubernetes")
+		}
+	case "kubernetes":
+		if h.Kubernetes == nil {
+			return errors.New("harness.backend=kubernetes requires harness.kubernetes options")
+		}
+		if h.DockerSocket != "" {
+			return errors.New("harness.docker_socket does not apply to backend=kubernetes")
+		}
+		if h.NativeObservationProtocol != "" {
+			return errors.New("harness.native_observation_protocol is unsupported on Kubernetes: native identity requires a host bind mount")
+		}
+		k := h.Kubernetes
+		if k.HostNetwork && c.Execution.Concurrency != 1 {
+			return errors.New("harness.kubernetes.host_network requires execution.concurrency=1 because native Agent ports are shared on the node")
+		}
+		if k.Namespace != "" && (!validHostLabel(k.Namespace) || strings.ToLower(k.Namespace) != k.Namespace) {
+			return errors.New("harness.kubernetes.namespace must be a DNS label")
+		}
+		if strings.ContainsRune(k.KubectlPath, 0) || strings.TrimSpace(k.KubectlPath) != k.KubectlPath {
+			return errors.New("harness.kubernetes.kubectl_path must name an executable")
+		}
+		if k.PrometheusURL != "" {
+			u, err := url.Parse(k.PrometheusURL)
+			if err != nil || u.Hostname() == "" || u.Scheme != "http" && u.Scheme != "https" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+				return errors.New("harness.kubernetes.prometheus_url must be an HTTP(S) URL without credentials, query or fragment")
+			}
+		}
+	default:
+		return errors.New("harness.backend must be docker or kubernetes")
+	}
+	return nil
 }
 
 // ValidateAgent also protects programmatic wiring before credentials or effects.
 func (c CloudConfig) ValidateAgent() error {
+	if err := c.ValidateCustomPrompt(); err != nil {
+		return err
+	}
+	if err := c.validateHarnessPlacement(); err != nil {
+		return err
+	}
 	switch c.AgentType {
 	case "openclaw":
 		if c.Harness.JiuwenSourceDir != "" || c.Harness.JiuwenPythonPath != "" || c.Harness.JiuwenImage != "" {
@@ -147,8 +221,8 @@ func (c CloudConfig) ValidateAgent() error {
 		if c.Model.ReasoningEffort != "" || c.Model.MaxTokens != 0 || c.Model.ContextLength != 0 || c.Model.Temperature != nil {
 			return errors.New("Jiuwen reasoning_effort, max_tokens, context_length and temperature overrides are unsupported")
 		}
-		if c.Model.ReplayPolicy != "" && c.Model.ReplayPolicy != "strict" {
-			return errors.New("Jiuwen currently supports only strict model replay")
+		if c.Model.ReplayPolicy != "" && c.Model.ReplayPolicy != "strict" && !(c.Workload == "custom-prompt-v1" && c.Model.ReplayPolicy == "workload") {
+			return errors.New("Jiuwen workload replay requires custom-prompt-v1; other workloads support only strict replay")
 		}
 		return nil
 	default:
@@ -303,8 +377,8 @@ func DecodeCloud(r io.Reader) (CloudConfig, error) {
 		if c.Workload == "" {
 			c.Workload = "merge-ranges"
 		}
-		if c.Workload != "merge-ranges" && c.Workload != "merge-ranges-portable-v1" && c.Workload != "merge-ranges-multicall-v1" && c.Workload != "llm-development-pptx-v1" {
-			return CloudConfig{}, errors.New("cloud workload must be merge-ranges, merge-ranges-portable-v1, merge-ranges-multicall-v1 or llm-development-pptx-v1")
+		if c.Workload != "merge-ranges" && c.Workload != "merge-ranges-portable-v1" && c.Workload != "merge-ranges-multicall-v1" && c.Workload != "llm-development-pptx-v1" && c.Workload != "custom-prompt-v1" {
+			return CloudConfig{}, errors.New("cloud workload must be merge-ranges, merge-ranges-portable-v1, merge-ranges-multicall-v1, llm-development-pptx-v1 or custom-prompt-v1")
 		}
 	}
 	if c.Sandbox.TokenEnv == "" {
@@ -508,7 +582,7 @@ func (c *CloudConfig) ResolveEnvironment(lookup func(string) ([]byte, bool)) err
 	if c.Placement == "external" {
 		ip := net.ParseIP(c.Harness.BridgeHost)
 		if ip == nil || !ip.IsPrivate() || ip.IsLoopback() {
-			return errors.New("external placement requires ARIES_ECS_PRIVATE_IP or harness.bridge_host reachable from its Docker network")
+			return errors.New("external placement requires ARIES_ECS_PRIVATE_IP or harness.bridge_host reachable from the Agent runtime")
 		}
 	}
 	for _, endpoint := range []string{c.Model.BaseURL, c.Model.ProxyPublicURL} {

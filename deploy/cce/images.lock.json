@@ -1,0 +1,9 @@
+{
+  "runner": "docker.io/library/aries-cce-runner:f6f23d6-k8s-hostnet-2@sha256:dacdd25aae851754dd658849f5cddc2e64bd614fc4370661b0c3d61843d9f4d4",
+  "e2b_adapter": "docker.io/library/aries-cce-e2b-adapter:f6f23d6@sha256:ca9604e83703f1a26e269f7bde2c77ead5e32247e5b60d4b744e56ce9fcd2c72",
+  "huawei_adapter": "docker.io/library/aries-agentsphere-adapter:capacity64-1@sha256:36388b64caf7590b0a9a4f056ede507564b4e47d8a8ff12889fd84a1b905d0ab",
+  "caddy": "docker.io/library/caddy:2.11.7-alpine@sha256:04913b1da43339a40ad1ea87827d70a576ac5aa6cf674c6e24fdca675887533a",
+  "prometheus": "quay.io/prometheus/prometheus:v3.15.1@sha256:d445d1806b38f85b5c394a1b87f94113fde0473b45245922c2e8b1bd41fa68ae",
+  "jaeger": "cr.jaegertracing.io/jaegertracing/jaeger:2.22.0@sha256:4d9387a02389204ef9a256cf291a36cfbae91983010e403b4d300202d07eff2a",
+  "grafana": "docker.io/grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205"
+}

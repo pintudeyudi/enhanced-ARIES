@@ -1,0 +1,6 @@
+/private/
+/prepared*/
+environment.json
+credentials.env
+*.key
+*.crt

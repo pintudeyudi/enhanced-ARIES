@@ -1,0 +1,7 @@
+*.private.json
+backups/
+console-resources.json
+installation.json
+__pycache__/
+*.pyc
+frontend-installation.json

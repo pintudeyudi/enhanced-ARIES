@@ -55,6 +55,9 @@ type Options struct {
 	// NodeSelector pins pods to nodes carrying every listed label. Empty leaves
 	// pods unpinned.
 	NodeSelector map[string]string
+	// HostNetwork explicitly borrows the selected node's network namespace.
+	// It provides no pod-network isolation and requires exclusive service ports.
+	HostNetwork bool
 	// PodCIDR and ServiceCIDR are excluded from the egress a network-allowed
 	// task receives, keeping it off the cluster's own networks.
 	PodCIDR, ServiceCIDR string
@@ -268,8 +271,14 @@ func (manager *Manager) Validate(ctx context.Context, id string, request deploym
 	if container.SecurityContext != nil && container.SecurityContext.Privileged != nil && *container.SecurityContext.Privileged {
 		return errors.New("deployment must not be privileged")
 	}
-	if pod.Spec.HostNetwork || pod.Spec.HostPID || pod.Spec.HostIPC {
-		return errors.New("deployment must not share host namespaces")
+	if pod.Spec.HostNetwork != manager.options.HostNetwork {
+		return errors.New("deployment host network differs from requested configuration")
+	}
+	if manager.options.HostNetwork && pod.Spec.DNSPolicy != "ClusterFirstWithHostNet" {
+		return errors.New("host network deployment must preserve cluster DNS")
+	}
+	if pod.Spec.HostPID || pod.Spec.HostIPC {
+		return errors.New("deployment must not share host PID or IPC namespaces")
 	}
 	for _, volume := range pod.Spec.Volumes {
 		if volume.HostPath != nil {

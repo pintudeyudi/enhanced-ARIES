@@ -154,8 +154,16 @@ func TestPodManifestStagingAndBridgeIdentity(t *testing.T) {
 	}
 	init := spec["initContainers"].([]any)[0].(map[string]any)
 	command := init["command"].([]any)
-	if !slices.Equal(command[3:], []any{"aries-staging", "1000:1000", "/run/aries", "/opt/aries"}) || init["securityContext"].(map[string]any)["runAsUser"] != float64(0) {
+	if !slices.Equal(command[3:], []any{"aries-staging", "1000:1000", gateDirectory, "/run/aries", "/opt/aries"}) || init["securityContext"].(map[string]any)["runAsUser"] != float64(0) {
 		t.Fatalf("init container = %v", init)
+	}
+	// kubectl exec runs as the image user. The init container must mount and
+	// hand over the same gate volume, or Start cannot create its marker for a
+	// non-root image even though its private staging directories are writable.
+	initMounts := init["volumeMounts"].([]any)
+	gateMount := initMounts[0].(map[string]any)
+	if len(initMounts) != 3 || gateMount["name"] != "aries-gate" || gateMount["mountPath"] != gateDirectory {
+		t.Fatalf("init gate mount = %v", initMounts)
 	}
 	// A repository mapping keeps the requested tag.
 	if init["image"] != "registry.test/task:1" || spec["containers"].([]any)[0].(map[string]any)["image"] != "registry.test/task:1" {
@@ -285,6 +293,53 @@ func TestValidateChecksIdentityIsolationAndSecrets(t *testing.T) {
 		serve(podJSON(t, manager, request, edit))
 		if err := manager.Validate(context.Background(), request.Name, request, [][]byte{[]byte("sk-secret")}); err == nil {
 			t.Errorf("%s: accepted", name)
+		}
+	}
+}
+
+func TestHostNetworkRequiresExplicitOptionAndKeepsOtherIsolation(t *testing.T) {
+	request := testRequest()
+	for _, enabled := range []bool{false, true} {
+		manager, fake := newTestManager(t, Options{HostNetwork: enabled})
+		raw, err := manager.podManifest(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		spec := decodeManifest(t, raw)["spec"].(map[string]any)
+		if enabled {
+			if spec["hostNetwork"] != true || spec["dnsPolicy"] != "ClusterFirstWithHostNet" {
+				t.Fatalf("host-network manifest = %v", spec)
+			}
+		} else if spec["hostNetwork"] != nil || spec["dnsPolicy"] != nil {
+			t.Fatalf("default network placement changed: %v", spec)
+		}
+		serve := func(edit func(map[string]any)) {
+			pod := podJSON(t, manager, request, edit)
+			fake.respond = func(_ context.Context, _ []string, _ []byte, stdout, _ io.Writer) error {
+				_, _ = io.WriteString(stdout, pod)
+				return nil
+			}
+		}
+		serve(nil)
+		if err := manager.Validate(context.Background(), request.Name, request, nil); err != nil {
+			t.Fatalf("requested HostNetwork=%v rejected: %v", enabled, err)
+		}
+		serve(func(m map[string]any) { m["spec"].(map[string]any)["hostNetwork"] = !enabled })
+		if err := manager.Validate(context.Background(), request.Name, request, nil); err == nil {
+			t.Fatalf("HostNetwork=%v accepted unrequested network placement", enabled)
+		}
+		if !enabled {
+			continue
+		}
+		for _, forbidden := range []string{"hostPID", "hostIPC", "automountServiceAccountToken"} {
+			serve(func(m map[string]any) { m["spec"].(map[string]any)[forbidden] = true })
+			if err := manager.Validate(context.Background(), request.Name, request, nil); err == nil {
+				t.Errorf("host network waived %s isolation", forbidden)
+			}
+		}
+		serve(func(m map[string]any) { m["spec"].(map[string]any)["dnsPolicy"] = "Default" })
+		if err := manager.Validate(context.Background(), request.Name, request, nil); err == nil {
+			t.Fatal("host network accepted missing cluster DNS policy")
 		}
 	}
 }

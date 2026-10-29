@@ -1,0 +1,29 @@
+# Build inside the internal ARM environment using a locally imported ARM base.
+# Required base: CPython 3.12 + pip (supports --python), glibc >= 2.36, bash/coreutils,
+# findutils, passwd/groupadd/useradd, ca-certificates, tar, and internal ARM envd.
+# No FROM default: choosing a compatible internal platform base is mandatory.
+ARG ARM_BASE_IMAGE
+FROM ${ARM_BASE_IMAGE}
+USER root
+ARG EXPECTED_SOURCE_SHA256
+COPY arm-wheels-plan.json wheel-requirements.lock /opt/aries-offline/
+COPY wheels/ /opt/aries-offline/wheels/
+COPY native-source-and-patches.tar.gz /opt/aries-offline/
+RUN test "$(uname -m)" = aarch64 \
+ && test -n "$EXPECTED_SOURCE_SHA256" \
+ && echo "$EXPECTED_SOURCE_SHA256  /opt/aries-offline/native-source-and-patches.tar.gz" | sha256sum -c - \
+ && python3 -c 'import sys; assert sys.version_info[:2] == (3,12)' \
+ && python3 -m venv --without-pip /opt/jiuwenswarm/.venv \
+ && python3 -m pip --python /opt/jiuwenswarm/.venv/bin/python install \
+      --no-index --no-deps --require-hashes --find-links=/opt/aries-offline/wheels \
+      -r /opt/aries-offline/wheel-requirements.lock \
+ && tar -xzf /opt/aries-offline/native-source-and-patches.tar.gz -C / \
+ && python3 -m pip --python /opt/jiuwenswarm/.venv/bin/python check \
+ && (getent group 60000 || groupadd --gid 60000 aries-agent) \
+ && (getent passwd 60000 || useradd --uid 60000 --gid 60000 --create-home --shell /bin/bash aries-agent) \
+ && install -d -m 0755 /workspace/aries-case \
+ && chmod -R a+rX,go-w /opt/jiuwenswarm /opt/aries-template
+COPY guest_preflight.py /opt/aries-offline/guest_preflight.py
+# Inherit the INTERNAL platform's ARM envd/startup contract. Do not copy x86 envd,
+# override the provider's injected runtime, or claim health=full lifecycle success.
+WORKDIR /workspace/aries-case

@@ -1,0 +1,45 @@
+{
+  "name": "cce-acceptance-openclaw-e2b-portable-replay",
+  "agent_type": "openclaw",
+  "placement": "external",
+  "sandbox_backend": "e2b-cloud",
+  "versions_file": "/app/configs/versions.json",
+  "output_dir": "/app/runs",
+  "harness": {
+    "openclaw_path": "/usr/local/bin/openclaw",
+    "openclaw_version": "2026.7.1",
+    "ssh_client_path": "/app/bin/aries-ssh-client",
+    "backend": "kubernetes",
+    "kubernetes": {
+      "namespace": "aries-cce",
+      "node_selector": {
+        "kubernetes.io/hostname": "192.168.0.119"
+      },
+      "kubectl_path": "/usr/local/bin/kubectl",
+      "prometheus_url": "http://aries-prometheus:9090",
+      "host_network": true,
+      "image_pull_secret": "aries-native-registry"
+    }
+  },
+  "model": {
+    "mode": "replay",
+    "tool_call_id_dialect": "openclaw-2026.7.1",
+    "timing": "recorded",
+    "tape_file": "/app/runs/inputs/portable-external-07be09fa/tape.json",
+    "id": "deepseek-v4-pro",
+    "replay_policy": "strict"
+  },
+  "execution": {
+    "concurrency": 1,
+    "attempts": 1,
+    "task_timeout": "5m",
+    "verifier_timeout": "1m"
+  },
+  "workload": "merge-ranges-portable-v1",
+  "sandbox": {
+    "adapter_url": "http://127.0.0.1:8787",
+    "template": "3887f1lyrzka29unnzgj:ea001e75-54b9-407b-890c-f20c96e036c2",
+    "token_env": "ARIES_E2B_ADAPTER_TOKEN",
+    "timeout_seconds": 600
+  }
+}

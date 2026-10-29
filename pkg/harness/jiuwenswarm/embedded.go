@@ -36,9 +36,13 @@ var nativeAudit string
 //go:embed native_process_extension.py
 var nativeProcessExtension string
 
+//go:embed replay_prompt_context.py
+var replayPromptContextSource string
+
 type EmbeddedOptions struct {
 	OutputDir, Workdir, SourceDir, PythonPath, ModelProxyURL string
 	ProxyAccessToken                                         []byte
+	ReplayPromptContext                                      json.RawMessage
 	GuestEndpoint                                            func(context.Context, runner.Sandbox, int) (string, http.Header, error)
 	StartTimeout, CleanupTimeout                             time.Duration
 	ObservationLevel                                         performance.ObservationLevel
@@ -82,6 +86,7 @@ type nativeRuntime struct {
 	nativeStartTicks                                  string
 	nativeStop                                        nativeStopReceipt
 	resources                                         *cgroupResourceCollection
+	replayContext                                     *replayPromptContext
 }
 
 var _ runner.AgentHarness = (*Embedded)(nil)
@@ -98,6 +103,10 @@ func NewEmbedded(options EmbeddedOptions) (*Embedded, error) {
 }
 
 func newNativeRuntime(options EmbeddedOptions) (*nativeRuntime, error) {
+	replayContext, err := parseReplayPromptContext(options.ReplayPromptContext)
+	if err != nil {
+		return nil, err
+	}
 	for _, value := range []string{options.Workdir, options.SourceDir, options.PythonPath} {
 		if !path.IsAbs(value) || path.Clean(value) != value || value == "/" || strings.ContainsRune(value, 0) {
 			return nil, errors.New("Jiuwen requires clean absolute workspace, source and Python paths")
@@ -120,7 +129,8 @@ func newNativeRuntime(options EmbeddedOptions) (*nativeRuntime, error) {
 		options.ObservationLevel = performance.ObservationL1
 	}
 	options.ProxyAccessToken = bytes.Clone(options.ProxyAccessToken)
-	return &nativeRuntime{options: options, newClient: func(endpoint string, headers http.Header) (nativeClient, error) { return NewClient(endpoint, headers) }}, nil
+	options.ReplayPromptContext = bytes.Clone(options.ReplayPromptContext)
+	return &nativeRuntime{options: options, replayContext: replayContext, newClient: func(endpoint string, headers http.Header) (nativeClient, error) { return NewClient(endpoint, headers) }}, nil
 }
 
 func (e *Embedded) Bridge() runner.ToolBridge { return embeddedBridge{e} }
@@ -181,7 +191,7 @@ func (e *Embedded) Start(ctx context.Context, request core.HarnessRequest) error
 		return err
 	}
 	e.requestPrefix = "aries-" + id
-	e.runtimeDir = "/run/aries-jiuwen-" + id
+	e.runtimeDir = e.runtimeDirectory(id)
 	e.artifactDir = filepath.Join(e.options.OutputDir, request.TaskID, "harness")
 	if err := privatefiles.EnsureDirectory(e.artifactDir); err != nil {
 		return err
@@ -192,11 +202,13 @@ func (e *Embedded) Start(ctx context.Context, request core.HarnessRequest) error
 	e.credentials.Set("proxy", e.options.ProxyAccessToken)
 	clear(e.options.ProxyAccessToken)
 	e.options.ProxyAccessToken = nil
-	stage, err := json.Marshal(map[string]any{"source_dir": e.options.SourceDir, "python_path": e.options.PythonPath, "workdir": e.options.Workdir,
+	stageSpec := map[string]any{"source_dir": e.options.SourceDir, "python_path": e.options.PythonPath, "workdir": e.options.Workdir,
 		"model_proxy_url": e.options.ModelProxyURL, "proxy_token": string(e.credentials.Get("proxy")), "model": request.Model.Model, "bootstrap": bootstrap,
 		"native_observation": nativeSpansEnabled(e.options.ObservationLevel), "native_audit": nativeAudit,
 		"native_process_observation": nativeSpansEnabled(e.options.ObservationLevel), "native_process_extension": nativeProcessExtension,
-		"observation_binding": map[string]any{"schema_version": 1, "run_id": request.RunID, "task_id": request.TaskID}})
+		"observation_binding": map[string]any{"schema_version": 1, "run_id": request.RunID, "task_id": request.TaskID}}
+	e.stageReplayPromptContext(stageSpec)
+	stage, err := json.Marshal(stageSpec)
 	if err != nil {
 		return err
 	}

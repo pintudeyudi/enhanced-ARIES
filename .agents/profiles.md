@@ -12,7 +12,17 @@ with verified image digests, never placeholders; do not duplicate the field inve
   `bridge.mode=embedded` before effects. `aries cloud` is a separate bounded
   composition: OpenClaw or JiuwenSwarm `external|embedded`, with Jiuwen limited
   to codingcase and explicit `e2b-cloud` or `huawei-agentsphere`, not a relaxation
-  of the original deployment schema. Jiuwen uses pinned native source/lock
+  of the original deployment schema. Cloud external Agent placement defaults to
+  Docker; explicit `harness.backend=kubernetes` runs a native Agent Pod while
+  retaining the selected cloud Sandbox. Reject Docker socket options on that
+  backend and explicit backend options on embedded placement. Kubernetes
+  currently rejects host-bind native identity and its dependent replay protocol;
+  do not weaken the read-only scope contract to enable them.
+  Explicit `harness.kubernetes.host_network=true` selects the trusted single-node
+  baseline using node networking; require `execution.concurrency=1` and serialize
+  independent Runners sharing the node's fixed native Agent ports. Host networking
+  is not Pod network isolation and does not waive cloud verifier isolation checks.
+  Jiuwen uses pinned native source/lock
   identity and an independently pinned Agent image for external placement.
   Register all pinned native built-in skills by default through Jiuwen's native
   shared skills directory, using the same fixed read-only paths in A and B.
@@ -39,6 +49,16 @@ with verified image digests, never placeholders; do not duplicate the field inve
   the exact prompt `幻灯片 生成一份关于大模型发展的pptx材料，写5页。`, uses a fresh
   independent structural verifier for a readable five-slide PPTX with nonempty
   slide bodies, and retains all exported decks, including failed intermediates.
+  `custom-prompt-v1` records exact operator instructions or replays their bound
+  complete Tape with explicit Strict/Workload policy and observation-only capture. Validate the
+  prompt-hash task identity before effects. Jiuwen's explicit prompt-context replay
+  preserves recorded input clocks/private paths inside a fresh owned Harness and
+  the recorded kernel label only in native prompt construction; keep real
+  platform/tool execution and tool/process/measurement clocks live, and requests/Tapes unchanged. Workload
+  permits only existing tool-message string-content differences; keep Strict exact
+  and results separately labeled, with no automatic policy fallback. Reject
+  unsupported context rather than normalizing results or falling back. See
+  [custom prompt replay](../docs/configuration.md#custom-prompt-observation).
   See [versioned cloud workloads](../docs/configuration.md#versioned-cloud-workloads)
   for artifact and verification scope. Keep existing tapes immutable; no
   output normalization or replay fallback. A new workload version needs a fresh
@@ -102,9 +122,19 @@ with verified image digests, never placeholders; do not duplicate the field inve
   ownership ledger and cumulative creation count across restarts; the count is
   for accounting, not a creation limit. Delete owned E2B sandboxes after use by
   default and confirm absence; resolve unconfirmed cleanup before creating more.
-- Follow [ECS deployment](../deploy/e2b/README.md); builds, formatting, tests,
-  deployment, and experiments run only on the designated remote Linux ECS.
-  Archive runtime images and E2B template recipes, IDs, and evidence on that ECS.
+- Follow [ECS deployment](../deploy/e2b/README.md) or
+  [native CCE deployment](../deploy/cce/README.md) for the selected environment.
+  Builds, formatting, tests and experiments run on the designated remote Linux
+  ECS or CCE environment; the workstation remains for source editing and review.
+  CCE manages external Agent Pods through Kubernetes/containerd, without Docker
+  sockets or DinD. Preserve runtime image/template identities and archive run
+  evidence and adapter ownership state in the selected remote environment.
+  For a different internal cluster, follow the [portable restore guide](../deploy/cce/portable/README.md):
+  keep source Tapes immutable, record target configuration separately, supply new
+  credentials, and start fresh Adapter ownership state instead of importing the
+  old provider ledger. Retain x86 control/Harness runtimes when only the Sandbox
+  moves to ARM; establish ARM compatibility with actual guest checks before
+  claiming an accepted replay or comparable performance result.
 
 `profiles/experiments/` holds the paper-reproduction profiles; their settings are
 documented in [configuration](../docs/configuration.md#paper-reproduction-profiles).
@@ -112,3 +142,5 @@ documented in [configuration](../docs/configuration.md#paper-reproduction-profil
 Human references: [configuration](../docs/configuration.md),
 [quick start](../docs/quick-start.md),
 [runtime](../docs/design/runtime.md), [support matrix](../docs/supported.md).
+
+For CCE console launches, follow the [console deployment guide](../deploy/cce/console/README.md). Keep the dashboard a stateless workload that submits to the execution API; execution credentials, native runtime, persistent run state and cleanup ownership stay in the execution backend. Serialize native `aries cloud` runs through confirmed cleanup, preserve per-run profiles and Tape identity, and record explicit Huawei verifier isolation assumptions without claiming enforcement.

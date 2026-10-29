@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Internal CCE replay environment (no credential values)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["namespace", "node", "storage_class", "model_origin", "sandbox_template", "sandbox_architecture", "assume_network_isolation", "replay_policy", "timing", "images", "expected_sha256", "tls_secret", "adapter_secret", "runs_size", "ledger_size"],
+  "properties": {
+    "namespace": {"$ref": "#/$defs/name"},
+    "node": {"type": "string", "minLength": 1},
+    "storage_class": {"type": "string", "minLength": 1},
+    "model_origin": {"type": "string", "pattern": "^https://"},
+    "sandbox_template": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+:[A-Za-z0-9_.:-]+$"},
+    "sandbox_architecture": {"const": "arm64"},
+    "assume_network_isolation": {"type": "boolean"},
+    "replay_policy": {"enum": ["strict", "workload"]},
+    "timing": {"enum": ["zero", "recorded"]},
+    "tls_secret": {"$ref": "#/$defs/name"},
+    "adapter_secret": {"$ref": "#/$defs/name"},
+    "runs_size": {"$ref": "#/$defs/size"},
+    "ledger_size": {"$ref": "#/$defs/size"},
+    "images": {
+      "type": "object", "additionalProperties": false,
+      "required": ["runner", "huawei_adapter", "caddy"],
+      "properties": {
+        "runner": {"$ref": "#/$defs/image"},
+        "huawei_adapter": {"$ref": "#/$defs/image"},
+        "caddy": {"$ref": "#/$defs/image"}
+      }
+    },
+    "expected_sha256": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tape", "source_profile", "versions", "aries"],
+      "properties": {
+        "tape": {"$ref": "#/$defs/sha256"},
+        "source_profile": {"$ref": "#/$defs/sha256"},
+        "versions": {"$ref": "#/$defs/sha256"},
+        "aries": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?$"},
+    "size": {"type": "string", "pattern": "^[1-9][0-9]*Gi$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "image": {"type": "string", "pattern": "^[A-Za-z0-9./:_-]+@sha256:[0-9a-f]{64}$"}
+  },
+  "$comment": "portable.py additionally enforces fresh namespace, no placeholders, origin URL semantics, input integrity and workload-specific policy. Validation does not contact Kubernetes or AgentSphere."
+}

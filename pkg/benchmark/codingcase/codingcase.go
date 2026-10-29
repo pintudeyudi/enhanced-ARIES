@@ -30,6 +30,7 @@ const expectedTests = 12
 
 type Options struct {
 	Workload        string
+	CustomPrompt    *CustomPrompt
 	TaskID          string
 	Template        string
 	OutputDir       string
@@ -46,8 +47,15 @@ func New(options Options) (*Benchmark, error) {
 	if options.Workload == "" {
 		options.Workload = WorkloadLegacy
 	}
-	if options.Workload != WorkloadLegacy && options.Workload != WorkloadPortable && options.Workload != WorkloadMultiCall && options.Workload != WorkloadPPTX {
+	if options.Workload != WorkloadLegacy && options.Workload != WorkloadPortable && options.Workload != WorkloadMultiCall && options.Workload != WorkloadPPTX && options.Workload != WorkloadCustomPrompt {
 		return nil, fmt.Errorf("unknown codingcase workload %q", options.Workload)
+	}
+	if err := validateCustomPrompt(options); err != nil {
+		return nil, err
+	}
+	if options.CustomPrompt != nil {
+		copy := *options.CustomPrompt
+		options.CustomPrompt = &copy
 	}
 	if options.TaskID == "" {
 		options.TaskID = options.Workload
@@ -75,6 +83,9 @@ func (b *Benchmark) Tasks(ctx context.Context) ([]core.Task, error) {
 }
 
 func (b *Benchmark) instruction() string {
+	if b.options.Workload == WorkloadCustomPrompt {
+		return b.options.CustomPrompt.Instruction
+	}
 	if b.options.Workload == WorkloadPPTX {
 		return pptxInstruction
 	}
@@ -115,6 +126,15 @@ func (b *Benchmark) PrepareSandbox(ctx context.Context, task core.Task, sandbox 
 	if err := execOK(ctx, sandbox, core.Command{Path: "python3", Args: []string{"-I", "-c", prepareScript}, Dir: "/", User: "root"}); err != nil {
 		return err
 	}
+	if b.options.Workload == WorkloadCustomPrompt {
+		if err := uploadText(ctx, sandbox, Workdir+"/README.md", b.instruction()); err != nil {
+			return err
+		}
+		if err := execOK(ctx, sandbox, core.Command{Path: "/bin/mkdir", Args: []string{Workdir + "/output"}, Dir: "/", User: "root"}); err != nil {
+			return err
+		}
+		return execOK(ctx, sandbox, core.Command{Path: "/bin/chown", Args: []string{"-R", "60000:60000", Workdir}, Dir: "/", User: "root"})
+	}
 	if b.options.Workload == WorkloadPPTX {
 		if err := uploadText(ctx, sandbox, Workdir+"/README.md", b.instruction()); err != nil {
 			return err
@@ -134,6 +154,9 @@ func (b *Benchmark) PrepareSandbox(ctx context.Context, task core.Task, sandbox 
 }
 
 func (b *Benchmark) Evaluate(ctx context.Context, task core.Task, sandbox runner.Sandbox, sandboxes runner.EvaluationSandboxes) (evaluation core.Evaluation, err error) {
+	if b.options.Workload == WorkloadCustomPrompt {
+		return b.captureCustomPrompt(ctx, task, sandbox)
+	}
 	if b.options.Workload == WorkloadPPTX {
 		return b.evaluatePPTX(ctx, task, sandbox, sandboxes)
 	}
