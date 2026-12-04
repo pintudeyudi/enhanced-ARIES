@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "scope": "Selected ECS template synchronization source snapshot; not a complete deployable release",
+  "source_host": "jump5",
+  "files": [
+    {
+      "path": "deploy/ecs-platform/template-sync/tencent/app/runtime_layer.py",
+      "source": "/opt/aries-template-sync/app/runtime_layer.py",
+      "sha256": "b5948b031932e44b3ef27ba637a8797b838ba9658071c6800c745241c9fb6cc4",
+      "bytes": 17096
+    },
+    {
+      "path": "deploy/ecs-platform/template-sync/tencent/app/sync_worker.py",
+      "source": "/opt/aries-template-sync/app/sync_worker.py",
+      "sha256": "44eff98f0ed565093f678d52e75c5e14f56d501ce6696e40b142de2aca1381f1",
+      "bytes": 47611
+    },
+    {
+      "path": "deploy/ecs-platform/template-sync/tencent/app/test_sync_worker.py",
+      "source": "/opt/aries-template-sync/app/test_sync_worker.py",
+      "sha256": "e9880cf9e6497427dbe7a07ce0ecf9dda43d23df3243facaa1c8a02157b07a08",
+      "bytes": 39371
+    },
+    {
+      "path": "deploy/ecs-platform/template-sync/volcengine/app/requirements.txt",
+      "source": "/opt/aries-volc-template-sync/app/requirements.txt",
+      "sha256": "ca60010949197d9d1b818e65b37983506372b010a71a3a9265c5fcdc0b7df76f",
+      "bytes": 81
+    },
+    {
+      "path": "deploy/ecs-platform/template-sync/volcengine/app/sync_worker.py",
+      "source": "/opt/aries-volc-template-sync/app/sync_worker.py",
+      "sha256": "c1637ca5f38b5f8551c22c75305b0b99cea554fe204445d8c0bcba407adbe3cb",
+      "bytes": 34073
+    },
+    {
+      "path": "deploy/ecs-platform/template-sync/volcengine/app/test_sync_worker.py",
+      "source": "/opt/aries-volc-template-sync/app/test_sync_worker.py",
+      "sha256": "957c20be6168f38d094053830cac55366ca374667e321ec62d49c497ce4d1f39",
+      "bytes": 9695
+    },
+    {
+      "path": "deploy/ecs-platform/template-sync/volcengine/app/test_volc_target.py",
+      "source": "/opt/aries-volc-template-sync/app/test_volc_target.py",
+      "sha256": "d456cfea9189fb95cfe1d4f1e349eafd9d5d76969c76918005742b3903af59bd",
+      "bytes": 11777
+    },
+    {
+      "path": "deploy/ecs-platform/template-sync/volcengine/app/volc_target.py",
+      "source": "/opt/aries-volc-template-sync/app/volc_target.py",
+      "sha256": "5ca1283137336b30b08659223840b7afdf7e2aa5c9c9b361c2d4f4675a954383",
+      "bytes": 20924
+    }
+  ]
+}

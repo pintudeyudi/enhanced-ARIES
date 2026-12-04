@@ -1,0 +1,3 @@
+volcenginesdk-core==5.0.59
+volcenginesdk-cr==5.0.59
+volcenginesdk-vefaas==5.0.59
