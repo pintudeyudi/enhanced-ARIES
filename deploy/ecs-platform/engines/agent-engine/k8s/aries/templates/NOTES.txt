@@ -1,0 +1,16 @@
+ARIES is set up in namespace {{ .Release.Namespace }}.
+
+The chart installs only identities and permissions. ARIES itself creates the
+harness, sandbox and tool bridge pods for each run, and removes them afterwards.
+{{- if .Values.bridge.enabled }}
+
+The bridge pod runs as ServiceAccount {{ include "aries.bridge.fullname" . }}. Profiles select it with
+
+  "bridge": {"deployment": {"backend": "kubernetes", "kubernetes": {"service_account": "{{ include "aries.bridge.fullname" . }}"}}}
+{{- end }}
+
+The runner is a host process, not a pod. Build ARIES where kubectl reaches this
+cluster, then run a Kubernetes profile:
+
+  make build
+  ./bin/aries profiles/kubernetes/hermes-tb2-fix-git-deepseek-k8s-pods.json

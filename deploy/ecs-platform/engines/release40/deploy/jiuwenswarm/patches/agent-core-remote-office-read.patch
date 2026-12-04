@@ -1,0 +1,118 @@
+--- a/openjiuwen/harness/tools/filesystem.py
++++ b/openjiuwen/harness/tools/filesystem.py
+@@ -385,19 +385,20 @@
+     return "\n".join(parts)
+ 
+ 
+-def _read_office_plain_text(file_path: str) -> str:
++def _read_office_plain_text(file_path: str, source=None) -> str:
+     """Extract Office plain text for write/edit baselines (no presentation hints).
+ 
+     底层提取函数均为纯提取（无图片提示），写入/编辑路径直接复用即可——
+     提示只在 ReadFileTool 展示层追加，绝无写回污染。
+     """
++    source = file_path if source is None else source
+     _, ext = os.path.splitext(file_path.lower())
+     if ext == ".docx":
+-        return _read_docx_text(file_path)
++        return _read_docx_text(source)
+     if ext in {".xlsx", ".xls"}:
+-        return _read_xlsx_text(file_path)
++        return _read_xlsx_text(source)
+     if ext in {".pptx", ".ppt"}:
+-        return _read_pptx_text(file_path)
++        return _read_pptx_text(source)
+     raise ValueError(f"Unsupported Office extension: {ext}")
+ 
+ 
+@@ -483,8 +484,8 @@
+         raise
+ 
+ 
+-async def _read_office_plain_text_async(file_path: str) -> str:
+-    return await asyncio.to_thread(_read_office_plain_text, file_path)
++async def _read_office_plain_text_async(file_path: str, source=None) -> str:
++    return await asyncio.to_thread(_read_office_plain_text, file_path, source)
+ 
+ 
+ async def _write_office_document_async(file_path: str, content: str) -> None:
+@@ -976,7 +977,8 @@
+         """Read raw text content for EditFileTool stale-write checks."""
+         try:
+             if self._is_office_doc(file_path):
+-                normalized = (await _read_office_plain_text_async(file_path)).replace("\r\n", "\n")
++                source = await self._read_office_source(file_path)
++                normalized = (await _read_office_plain_text_async(file_path, source)).replace("\r\n", "\n")
+                 return _RawTextState(content=normalized, line_count=self._raw_line_count(normalized))
+             res = await self.operation.fs().read_file(file_path)
+             if res.code != StatusCode.SUCCESS.code:
+@@ -1111,12 +1113,31 @@
+     # Office document readers (.docx / .xlsx / .pptx)
+     # ------------------------------------------------------------------
+ 
++    async def _read_office_source(self, file_path: str):
++        if self.operation.mode != OperationMode.SANDBOX:
++            return file_path
++        res = await self.operation.fs().read_file(file_path, mode="bytes")
++        if res.code != StatusCode.SUCCESS.code:
++            raise RuntimeError(res.message)
++        content = res.data.content or b""
++        if not isinstance(content, bytes):
++            raise RuntimeError("Office content is not bytes")
++        byte_len = len(content)
++        if byte_len > self.MAX_OFFICE_DOC_SIZE_BYTES:
++            raise RuntimeError(
++                f"Office document '{os.path.basename(file_path)}' ({byte_len // 1024 // 1024} MB) "
++                f"exceeds the maximum allowed size ({self.MAX_OFFICE_DOC_SIZE_BYTES // 1024 // 1024} MB). "
++                "Office documents are parsed in their entirety and cannot be read in portions. "
++                "Consider splitting the document or converting to a smaller format."
++            )
++        return io.BytesIO(content)
++
+     async def _read_office_doc(self, file_path: str) -> str:
+         """Dispatch Office documents to the appropriate parser and return cat-n text."""
+         ext = os.path.splitext(file_path.lower())[1]
+ 
+         # Pre-parse size check to avoid loading oversized ZIP containers into memory.
+-        if not _is_unc_path(file_path):
++        if self.operation.mode != OperationMode.SANDBOX and not _is_unc_path(file_path):
+             try:
+                 byte_len = os.stat(file_path).st_size
+                 if byte_len > self.MAX_OFFICE_DOC_SIZE_BYTES:
+@@ -1130,12 +1151,13 @@
+                 pass
+ 
+         try:
++            source = await self._read_office_source(file_path) if ext in (".docx", ".xlsx", ".pptx") else file_path
+             if ext == ".docx":
+-                content = await asyncio.to_thread(self._read_docx, file_path)
++                content = await asyncio.to_thread(self._read_docx, source)
+             elif ext == ".xlsx":
+-                content = await asyncio.to_thread(self._read_xlsx, file_path)
++                content = await asyncio.to_thread(self._read_xlsx, source)
+             elif ext == ".pptx":
+-                content = await asyncio.to_thread(self._read_pptx, file_path)
++                content = await asyncio.to_thread(self._read_pptx, source)
+             elif ext in (".doc", ".xls", ".ppt"):
+                 raise RuntimeError(
+                     f"Legacy Office format '{ext}' is not supported. "
+@@ -1527,12 +1549,13 @@
+ 
+         mtime_ns: int = 0
+         size_bytes: int = 0
+-        try:
+-            _st = os.stat(file_path)
+-            mtime_ns = _st.st_mtime_ns
+-            size_bytes = _st.st_size
+-        except OSError:
+-            pass
++        if not (self.operation.mode == OperationMode.SANDBOX and self._is_office_doc(file_path)):
++            try:
++                _st = os.stat(file_path)
++                mtime_ns = _st.st_mtime_ns
++                size_bytes = _st.st_size
++            except OSError:
++                pass
+ 
+         needs_size_check = (
+             self._is_plain_text_candidate(file_path)

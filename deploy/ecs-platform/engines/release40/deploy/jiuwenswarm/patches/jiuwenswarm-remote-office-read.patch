@@ -1,0 +1,30 @@
+--- a/jiuwenswarm/agents/harness/flash/tools/flash_read_tool.py
++++ b/jiuwenswarm/agents/harness/flash/tools/flash_read_tool.py
+@@ -28,6 +28,7 @@
+ from typing import Any, Dict, List, Optional
+ 
+ from openjiuwen.core.common.exception.codes import StatusCode
++from openjiuwen.core.sys_operation import OperationMode
+ from openjiuwen.harness.tools.base_tool import ToolOutput
+ from openjiuwen.harness.tools.filesystem import (
+     ReadFileTool,
+@@ -227,12 +228,13 @@
+ 
+         mtime_ns = 0
+         size_bytes = 0
+-        try:
+-            _st = os.stat(file_path)
+-            mtime_ns = _st.st_mtime_ns
+-            size_bytes = _st.st_size
+-        except OSError:
+-            pass
++        if not (self.operation.mode == OperationMode.SANDBOX and self._is_office_doc(file_path)):
++            try:
++                _st = os.stat(file_path)
++                mtime_ns = _st.st_mtime_ns
++                size_bytes = _st.st_size
++            except OSError:
++                pass
+ 
+         if (
+             self._is_plain_text_candidate(file_path)

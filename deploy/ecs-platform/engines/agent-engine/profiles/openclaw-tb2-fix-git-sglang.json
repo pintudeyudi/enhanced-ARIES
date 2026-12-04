@@ -1,0 +1,50 @@
+{
+  "name": "openclaw-tb2-fix-git-sglang",
+  "versions_file": "../configs/versions.json",
+  "overrides_file": "",
+  "execution": {
+    "concurrency": 1
+  },
+  "benchmark": {
+    "type": "terminalbench2",
+    "root": ".cache/terminal-bench-2-1",
+    "tasks": [
+      "fix-git"
+    ]
+  },
+  "harness": {
+    "type": "openclaw",
+    "deployment": {
+      "backend": "docker",
+      "docker": {
+        "socket": "/var/run/docker.sock"
+      }
+    }
+  },
+  "sandbox": {
+    "deployment": {
+      "backend": "docker",
+      "docker": {
+        "socket": "/var/run/docker.sock"
+      }
+    }
+  },
+  "bridge": {
+    "deployment": { "backend": "docker" },
+    "type": "openclaw-ssh",
+    "mode": "managed"
+  },
+  "runtime": {
+    "backend": "sglang",
+    "mode": "external",
+    "config": {
+      "file": "../configs/sglang/qwen3-8b-local.yaml"
+    }
+  },
+  "model": {
+    "base_url": "http://sglang.local:30000/v1",
+    "api_key_env": "SGLANG_API_KEY",
+    "id": "Qwen/Qwen3-8B"
+  },
+  "output_dir": "runs"
+}

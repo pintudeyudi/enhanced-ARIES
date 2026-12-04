@@ -1,0 +1,379 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"path/filepath"
+	"time"
+
+	"github.com/hyscale-lab/aries/pkg/config"
+	"github.com/hyscale-lab/aries/pkg/core"
+	"github.com/hyscale-lab/aries/pkg/monitor"
+	"github.com/hyscale-lab/aries/pkg/performance"
+	"github.com/hyscale-lab/aries/pkg/runner"
+	"github.com/sirupsen/logrus"
+)
+
+type HarnessInstance struct {
+	Harness runner.AgentHarness
+	Close   func() error
+}
+
+type SandboxInstance struct {
+	Sandbox   runner.ToolSandbox
+	Resources monitor.ResourceSource
+	Close     func() error
+}
+
+// PreparedBenchmark keeps one run's selected catalog and creates fresh occurrence state.
+type PreparedBenchmark struct {
+	Tasks         []core.Task
+	NewOccurrence func(logicalID, occurrenceID string) (runner.Benchmark, error)
+}
+
+type Wiring struct {
+	NewInfrastructure  func(config.Config, string, string, *logrus.Logger) (*RunInfrastructure, error)
+	PrepareBridge      func(context.Context, config.Config) error
+	PrepareBackend     func(config.Config, string) (PreparedBackend, error)
+	ValidateComponents func(config.Config) error
+	SetupBenchmark     func(context.Context, config.Config) error
+	LoadBenchmark      func(context.Context, config.Config, string, []string, func(string) ([]byte, bool)) (PreparedBenchmark, error)
+	PullImages         func(context.Context, config.Config, []string) error
+	BuildHarnessImage  func(context.Context, config.Config) error
+	NewHarness         func(config.Config, string, func(string) ([]byte, bool), *logrus.Logger) (HarnessInstance, error)
+	NewSandbox         func(config.Config, string, string, string, []int, *logrus.Logger) (SandboxInstance, error)
+	NewBridge          func(config.Config, string, *logrus.Logger) (runner.ToolBridge, error)
+}
+
+type Dependencies struct {
+	ExecutablePath  string
+	PreflightClient httpDoer
+	PreflightSleep  contextSleep
+	Logger          *logrus.Logger
+	Wiring          Wiring
+}
+
+func Setup(ctx context.Context, profilePath string, stdout io.Writer, dependencies Dependencies) error {
+	cfg, err := config.Load(profilePath)
+	if err != nil {
+		return err
+	}
+	if err := validateWiredComponents(cfg, dependencies.Wiring); err != nil {
+		return err
+	}
+	if dependencies.Wiring.PrepareBackend == nil {
+		return errors.New("command wiring is incomplete")
+	}
+	prepared, err := dependencies.Wiring.PrepareBackend(cfg, cfg.OutputDir)
+	if err != nil {
+		return err
+	}
+	apiKeyLookup, releaseAPIKeys, err := resolveAPIKeyLookup(prepared.Model, dependencies.ExecutablePath)
+	if err != nil {
+		return fmt.Errorf("load local API key: %w", err)
+	}
+	defer releaseAPIKeys()
+	if _, err := ensurePrepared(ctx, cfg, cfg.OutputDir, dependencies.Wiring, apiKeyLookup); err != nil {
+		return err
+	}
+	_, err = fmt.Fprintf(stdout, "profile ready: %s\n", profilePath)
+	return err
+}
+
+func Run(ctx context.Context, profilePath string, stdout io.Writer, dependencies Dependencies) (returnErr error) {
+	logger := dependencies.Logger
+	if logger == nil {
+		logger = newLogger()
+	}
+	cfg, err := config.Load(profilePath)
+	if err != nil {
+		return err
+	}
+	if err := validateWiredComponents(cfg, dependencies.Wiring); err != nil {
+		return err
+	}
+	runID := newRunID(time.Now(), cfg.Name)
+	outputRoot, err := resolveOutputRoot(cfg.OutputDir, runID)
+	if err != nil {
+		return err
+	}
+	if dependencies.Wiring.PrepareBackend == nil {
+		return errors.New("backend preparer is required")
+	}
+	prepared, err := dependencies.Wiring.PrepareBackend(cfg, outputRoot)
+	if err != nil {
+		return err
+	}
+	apiKeyLookup, releaseAPIKeys, keyErr := resolveAPIKeyLookup(prepared.Model, dependencies.ExecutablePath)
+	if keyErr != nil {
+		validation := failedLiveValidation(prepared.Model, liveValidationCredentialInvalid, 0)
+		errs := []error{fmt.Errorf("load local API key: %w", keyErr)}
+		if mkErr := createRunOutputRoot(outputRoot); mkErr != nil {
+			errs = append(errs, mkErr)
+		} else if persistErr := persistLiveValidation(outputRoot, validation); persistErr != nil {
+			errs = append(errs, persistErr)
+		}
+		return errors.Join(errs...)
+	}
+	defer releaseAPIKeys()
+	preparationEntry := logger.WithFields(logrus.Fields{"run_id": runID, "profile": cfg.Name, "backend": cfg.Runtime.Backend, "mode": cfg.Runtime.Mode, "component": "preparation"})
+	preparationEntry.WithField("preparation_state", "preparing").Info("profile preparation")
+	catalog, err := ensurePrepared(ctx, cfg, outputRoot, dependencies.Wiring, apiKeyLookup)
+	if err != nil {
+		preparationEntry.WithFields(logrus.Fields{"preparation_state": "not_prepared", "error_category": "preparation_failed"}).Error("profile preparation")
+		return err
+	}
+	preparationEntry.WithField("preparation_state", "prepared").Info("profile preparation")
+	if err := createRunOutputRoot(outputRoot); err != nil {
+		return fmt.Errorf("create private run output root: %w", err)
+	}
+	detachRunLog, err := attachRunLog(logger, outputRoot)
+	if err != nil {
+		return err
+	}
+	runEntry := logger.WithFields(logrus.Fields{"run_id": runID, "profile": cfg.Name, "output_dir": outputRoot, "backend": cfg.Runtime.Backend, "mode": cfg.Runtime.Mode})
+	runEntry.Info("experiment run started")
+	defer func() {
+		if returnErr != nil {
+			runEntry.WithField("error_category", "run_failed").Error("experiment run finished with errors")
+		} else {
+			runEntry.Info("experiment run finished")
+		}
+		returnErr = errors.Join(returnErr, detachRunLog())
+	}()
+
+	preflightLookup := apiKeyLookup
+	harnessLookup := apiKeyLookup
+
+	runtime := prepared.Runtime
+	runtimeEntry := runEntry.WithField("component", "model_runtime")
+	runtimeExitLogged := false
+	logRuntimeExit := func(runtimeErr error) {
+		if runtimeErr == nil {
+			return
+		}
+		if !runtimeExitLogged {
+			runtimeEntry.WithFields(logrus.Fields{"runtime_state": "unexpected_exit", "error_category": "runtime_exit"}).Error("model runtime lifecycle")
+			runtimeExitLogged = true
+		}
+	}
+	if runtime != nil {
+		if err := runtime.Start(ctx); err != nil {
+			return fmt.Errorf("start model runtime: %w", err)
+		}
+		runtimeEntry.WithField("runtime_state", "started").Info("model runtime lifecycle")
+		runtimeEntry.WithField("runtime_state", "loading").Info("model runtime lifecycle")
+		defer func() {
+			stopErr := stopRuntime(runtime, cfg.Runtime.Config.StopTimeout)
+			logRuntimeExit(runtime.Err())
+			if runtimeCleanupFailed(stopErr) {
+				runtimeEntry.WithFields(logrus.Fields{"runtime_state": "stop_failed", "error_category": "runtime_stop"}).Error("model runtime lifecycle")
+			} else {
+				runtimeEntry.WithField("runtime_state", "stopped").Info("model runtime lifecycle")
+			}
+			returnErr = errors.Join(returnErr, stopErr)
+		}()
+		startupCtx, cancel := context.WithTimeout(ctx, cfg.Runtime.Config.StartupTimeout)
+		healthErr := waitForRuntimeHealth(startupCtx, runtime, dependencies.PreflightSleep, func() {
+			runtimeEntry.WithFields(logrus.Fields{"runtime_state": "loading", "error_category": "retryable_health_failure"}).Info("model runtime lifecycle")
+		})
+		cancel()
+		if healthErr != nil {
+			runtimeErr, _ := runtimeExitIfDone(runtime)
+			logRuntimeExit(runtimeErr)
+			if runtimeErr == nil {
+				runtimeEntry.WithFields(logrus.Fields{"runtime_state": "terminal_configuration_or_model_mismatch", "error_category": "runtime_health"}).Error("model runtime lifecycle")
+			}
+			return fmt.Errorf("wait for model runtime health: %w", errors.Join(healthErr, runtimeErr))
+		}
+		runtimeEntry.WithField("runtime_state", "healthy").Info("model runtime lifecycle")
+	}
+
+	preflightCtx, cancelPreflight := context.WithCancel(ctx)
+	type preflightResult struct {
+		validation liveValidation
+		err        error
+	}
+	preflightDone := make(chan preflightResult, 1)
+	go func() {
+		validation, err := validateLiveModel(preflightCtx, prepared.Model, preflightLookup, dependencies.PreflightClient, dependencies.PreflightSleep)
+		preflightDone <- preflightResult{validation: validation, err: err}
+	}()
+	var preflight preflightResult
+	if runtime == nil {
+		preflight = <-preflightDone
+	} else {
+		var runtimeErr error
+		preflight, runtimeErr = awaitRuntimeCompletion(runtime, preflightDone, cancelPreflight)
+		logRuntimeExit(runtimeErr)
+		preflight.err = errors.Join(preflight.err, runtimeErr)
+	}
+	cancelPreflight()
+	validation, preflightErr := preflight.validation, preflight.err
+	persistErr := persistLiveValidation(outputRoot, validation)
+	if preflightErr != nil {
+		runtimeEntry.WithFields(logrus.Fields{"runtime_state": "terminal_configuration_or_model_mismatch", "error_category": "model_preflight"}).Error("model runtime lifecycle")
+	}
+	if preflightErr != nil || persistErr != nil {
+		return errors.Join(preflightErr, persistErr)
+	}
+	if runtime == nil {
+		runtimeEntry.WithField("runtime_state", "healthy").Info("model runtime lifecycle")
+	}
+
+	var schedule []arrival
+	if cfg.Execution.ArrivalsFile != "" {
+		loaded, err := config.LoadArrivals(cfg.Execution.ArrivalsFile, cfg.Execution.ArrivalRatePerMin, cfg.Benchmark.Tasks)
+		if err != nil {
+			return fmt.Errorf("load arrival schedule: %w", err)
+		}
+		for _, entry := range loaded {
+			schedule = append(schedule, arrival{logicalID: entry.TaskID, at: entry.At})
+		}
+		logger.WithFields(logrus.Fields{"arrivals": len(schedule), "rate_per_min": cfg.Execution.ArrivalRatePerMin, "last_offset": schedule[len(schedule)-1].at.String()}).Info("arrival replay schedule loaded")
+	}
+
+	runCtx, cancelRun := context.WithCancel(ctx)
+	defer cancelRun()
+	completed := make(chan error, 1)
+	go func() {
+		completed <- executeAndRecord(runCtx, func(executionCtx context.Context) (core.RunResult, error) {
+			return runWithPerformance(executionCtx, outputRoot, runID, func(executionCtx context.Context) (core.RunResult, error) {
+				return runWithInfrastructure(executionCtx, cfg, runID, outputRoot, logger, dependencies.Wiring, func(executionCtx context.Context, taskWiring Wiring) (core.RunResult, error) {
+					return runProfile(executionCtx, cfg.Name, runID, cfg.Benchmark.Tasks, cfg.Execution.Concurrency, cfg.Execution.Loop, schedule,
+						func(taskCtx context.Context, occurrence taskOccurrence) (core.RunResult, error) {
+							_, setup := performance.Begin(taskCtx, "occurrence.build")
+							experiment, err := buildTaskExperiment(cfg, prepared.Model, prepared.EffectiveGPUIndices, runID, outputRoot, occurrence.logicalID, occurrence.executionID, harnessLookup, logger, catalog, taskWiring)
+							setup.End(err)
+							if err != nil {
+								return core.RunResult{}, err
+							}
+							return experiment.Run(taskCtx)
+						}, cfg.Execution.Goodput)
+				})
+			})
+		}, outputRoot, stdout)
+	}()
+	if runtime == nil {
+		return <-completed
+	}
+	var runtimeErr error
+	returnErr, runtimeErr = awaitRuntimeCompletion(runtime, completed, cancelRun)
+	logRuntimeExit(runtimeErr)
+	returnErr = errors.Join(returnErr, runtimeErr)
+	return returnErr
+}
+
+func ensurePrepared(ctx context.Context, cfg config.Config, outputRoot string, wiring Wiring, apiKeyLookup func(string) ([]byte, bool)) (PreparedBenchmark, error) {
+	if wiring.SetupBenchmark == nil || wiring.LoadBenchmark == nil || wiring.PullImages == nil || wiring.BuildHarnessImage == nil {
+		return PreparedBenchmark{}, errors.New("preparation wiring is incomplete")
+	}
+	if wiring.PrepareBridge != nil {
+		if err := wiring.PrepareBridge(ctx, cfg); err != nil {
+			return PreparedBenchmark{}, err
+		}
+	}
+	if err := wiring.SetupBenchmark(ctx, cfg); err != nil {
+		return PreparedBenchmark{}, err
+	}
+	catalog, err := wiring.LoadBenchmark(ctx, cfg, outputRoot, uniqueStrings(cfg.Benchmark.Tasks), apiKeyLookup)
+	if err != nil {
+		return PreparedBenchmark{}, err
+	}
+	harnessImage, err := cfg.Versions.HarnessImage(cfg.Harness.Type)
+	if err != nil {
+		return PreparedBenchmark{}, err
+	}
+	images := []string{harnessImage}
+	for _, task := range catalog.Tasks {
+		images = append(images, task.Environment.Image)
+	}
+	if err := wiring.PullImages(ctx, cfg, uniqueStrings(images)); err != nil {
+		return PreparedBenchmark{}, err
+	}
+	if err := wiring.BuildHarnessImage(ctx, cfg); err != nil {
+		return PreparedBenchmark{}, err
+	}
+	return catalog, nil
+}
+
+func validateWiredComponents(cfg config.Config, wiring Wiring) error {
+	if wiring.ValidateComponents == nil {
+		return errors.New("component validator is required")
+	}
+	return wiring.ValidateComponents(cfg)
+}
+
+func uniqueStrings(values []string) []string {
+	seen := make(map[string]struct{}, len(values))
+	unique := make([]string, 0, len(values))
+	for _, value := range values {
+		if _, ok := seen[value]; !ok {
+			seen[value] = struct{}{}
+			unique = append(unique, value)
+		}
+	}
+	return unique
+}
+
+func resolveOutputRoot(root, runID string) (string, error) {
+	outputRoot, err := filepath.Abs(filepath.Join(root, runID))
+	if err != nil {
+		return "", fmt.Errorf("resolve run output root: %w", err)
+	}
+	return outputRoot, nil
+}
+
+func buildTaskExperiment(cfg config.Config, model core.ModelConfig, effectiveGPUIndices []int, runID, outputRoot, logicalID, occurrenceID string, apiKeyLookup func(string) ([]byte, bool), logger *logrus.Logger, catalog PreparedBenchmark, wiring Wiring) (*experiment, error) {
+	if logger == nil {
+		logger = logrus.StandardLogger()
+	}
+	if catalog.NewOccurrence == nil || wiring.NewHarness == nil || wiring.NewSandbox == nil || wiring.NewBridge == nil {
+		return nil, errors.New("component wiring is incomplete")
+	}
+	benchmark, err := catalog.NewOccurrence(logicalID, occurrenceID)
+	if err != nil {
+		return nil, err
+	}
+	harness, err := wiring.NewHarness(cfg, outputRoot, apiKeyLookup, logger)
+	if err != nil {
+		return nil, err
+	}
+	sandbox, err := wiring.NewSandbox(cfg, outputRoot, runID, occurrenceID, append([]int(nil), effectiveGPUIndices...), logger)
+	if err != nil {
+		return nil, errors.Join(err, closeOccurrenceClients(nil, harness.Close))
+	}
+	bridge, err := wiring.NewBridge(cfg, outputRoot, logger)
+	if err != nil {
+		return nil, errors.Join(err, sandbox.Resources.Close(), closeOccurrenceClients(sandbox.Close, harness.Close))
+	}
+	benchmarkRunner, err := runner.New(benchmark, harness.Harness, sandbox.Sandbox, bridge, runner.Options{
+		Name: cfg.Name, RunID: runID, OutputDir: outputRoot, Model: model, Logger: logger,
+		RuntimeOverrides: runner.RuntimeOverrides{
+			HarnessResources:      runner.ResourceOverrides{CPU: cfg.Overrides.HarnessResources.CPU, MemoryMB: cfg.Overrides.HarnessResources.MemoryMB},
+			AgentSandboxResources: runner.ResourceOverrides{CPU: cfg.Overrides.AgentSandboxResources.CPU, MemoryMB: cfg.Overrides.AgentSandboxResources.MemoryMB},
+			AgentTimeout:          cfg.Overrides.AgentTimeout,
+		},
+	})
+	if err != nil {
+		return nil, errors.Join(fmt.Errorf("construct runner: %w", err), sandbox.Resources.Close(), closeOccurrenceClients(sandbox.Close, harness.Close))
+	}
+	recorder, err := monitor.New(monitor.Options{RunID: runID, TaskIDs: []string{occurrenceID}, OutputDir: outputRoot, Source: sandbox.Resources, Logger: logger})
+	if err != nil {
+		return nil, errors.Join(fmt.Errorf("construct monitor: %w", err), sandbox.Resources.Close(), closeOccurrenceClients(sandbox.Close, harness.Close))
+	}
+	return &experiment{runner: benchmarkRunner, recorder: recorder, close: func() error { return closeOccurrenceClients(sandbox.Close, harness.Close) }}, nil
+}
+
+func closeOccurrenceClients(sandboxClose, harnessClose func() error) error {
+	var errs []error
+	if sandboxClose != nil {
+		errs = append(errs, sandboxClose())
+	}
+	if harnessClose != nil {
+		errs = append(errs, harnessClose())
+	}
+	return errors.Join(errs...)
+}

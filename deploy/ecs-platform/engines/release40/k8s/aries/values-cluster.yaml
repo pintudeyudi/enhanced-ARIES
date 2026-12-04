@@ -1,0 +1,15 @@
+# A remote kubeadm cluster, such as one built with Invitro's scripts/setup.
+#
+# Harness pods dial the bridge pod's own address, so the agent's SSH hop is
+# pod-to-pod and the runner host needs no route into the pod network.
+#
+#   helm upgrade --install aries ./k8s/aries --namespace aries --create-namespace \
+#     -f ./k8s/aries/values-cluster.yaml
+#
+# k8s/apply-aries.sh runs exactly that.
+#
+# For a private registry, set `registry.create: true`, pass secret.yaml last,
+# and set `image_pull_secret: "aries-registry"` in the profile.
+
+registry:
+  create: false
