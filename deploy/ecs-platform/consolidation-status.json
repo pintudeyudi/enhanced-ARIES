@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "baseline": "a32935c8af1b5b06366d37a1d3b4bb54c5b2a0d4",
+  "upstream_target": "7fa31ba85341093c30e9098ad532b5d6ecdf5fb1",
+  "service_source_commit": "e92c431b63aa33ee5a44092c62fd2a82056e2746",
+  "engine_source_commit": "6096534c97ff9d4eaf2afcf2e6613cf374822c01",
+  "source_files_committed": 1867,
+  "skipped_sensitive": [],
+  "excluded_historical_assets": 16,
+  "missing_go_config_source_files_recovered": 46,
+  "scope": "ECS-first source capture; static checks only; no full build or production changes",
+  "pending": [
+    "Mac-only useful source triage",
+    "remaining build assets and service configuration templates",
+    "review held files",
+    "fresh Linux build and E2E",
+    "upstream integration"
+  ]
+}
