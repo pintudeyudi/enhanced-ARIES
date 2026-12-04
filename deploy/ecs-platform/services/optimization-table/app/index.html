@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>沙箱性能优化记录 · New Console</title>
+<style>
+:root{color-scheme:light;--ink:#20304a;--muted:#66758a;--border:#d9e1ec;--blue:#245cbb;--bg:#f5f7fb;--bad:#a92d34;--ok:#287045}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1500px;margin:40px auto;padding:0 28px}header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}h1{font-size:28px;line-height:1.3;margin:0 0 9px;font-weight:700;letter-spacing:.02em}.subtitle{color:var(--muted);margin:0;max-width:850px}.badge{white-space:nowrap;border:1px solid #b9cceb;background:#edf3ff;color:var(--blue);padding:4px 12px;border-radius:20px;font-size:13px;margin-top:4px}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:24px 0 14px}.editor-label{display:flex;align-items:center;gap:9px;margin-right:auto;font-size:14px}input{font:inherit;color:inherit;border:1px solid var(--border);border-radius:7px;padding:7px 10px;width:180px;background:white}button{font:inherit;border:1px solid var(--border);border-radius:7px;padding:7px 13px;background:#fff;color:var(--ink);cursor:pointer;line-height:1.5}button:hover{border-color:#8ca8d1;background:#f6f9ff}button:focus-visible,input:focus-visible{outline:3px solid #93b7ee;outline-offset:2px}button:disabled{opacity:.55;cursor:wait}.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{background:#1e4c9b;color:#fff}.connection{min-height:27px;color:var(--muted);font-size:13px;margin-bottom:11px}.connection.bad{color:var(--bad)}.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:10px;background:white;box-shadow:0 3px 14px #29416505}table{width:100%;min-width:1030px;border-collapse:collapse;table-layout:fixed}thead{background:#edf2f9}th{text-align:left;padding:14px 15px;border-bottom:1px solid var(--border);font-size:14px;font-weight:650}td{padding:10px 11px 8px;vertical-align:top;border-bottom:1px solid #e6ebf2;border-right:1px solid #e6ebf2}td:last-child{border-right:0}tr:last-child td{border-bottom:0}.cell-edit{white-space:pre-wrap;overflow-wrap:anywhere;min-height:65px;padding:6px 4px;border:1px solid transparent;border-radius:5px;outline:none;cursor:text}.cell-edit:hover{background:#f8faff}.cell-edit:focus{background:#f8fbff;border-color:#7ba5e6;box-shadow:0 0 0 2px #e3edfc}.cell-edit:empty:before{content:"点击填写";color:#a7b1bf;pointer-events:none}.cell-status{font-size:11px;line-height:1.5;color:#8591a1;min-height:17px;padding:2px 4px;overflow-wrap:anywhere}.cell-status.error{color:var(--bad)}.cell-status.pending{color:#986315}.cell-conflict{background:#fff7e9;border:1px solid #efd5a7;border-radius:5px;padding:8px;font-size:12px;margin-top:5px}.cell-conflict[hidden]{display:none}.server-value{margin:4px 0 7px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#fff;padding:6px;border-radius:3px}.conflict-actions{display:flex;gap:5px;flex-wrap:wrap}.conflict-actions button{font-size:12px;padding:4px 7px}.empty{padding:30px;text-align:center;color:var(--muted)}footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:13px 0 40px}.notice{background:#fff8eb;border:1px solid #edd7af;padding:12px 15px;border-radius:8px;margin-bottom:15px}.notice[hidden]{display:none}.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 30px);padding:10px 18px;background:#20304a;color:white;box-shadow:0 5px 25px #0002;border-radius:8px;z-index:10;white-space:pre-wrap}.toast[hidden]{display:none}@media(max-width:700px){main{margin:24px auto;padding:0 14px}header{gap:12px}h1{font-size:23px}.badge{font-size:11px;padding:3px 9px}.subtitle{font-size:13px}.editor-label{width:100%;margin-bottom:4px}.toolbar button{font-size:13px}.toolbar{gap:7px}footer{font-size:12px}}
+.column-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.column-form input{width:160px}.column-form label{font-size:13px;color:var(--muted)}.head-content{display:flex;align-items:start;justify-content:space-between;gap:8px}.head-content span{overflow-wrap:anywhere}.delete{font-size:12px;padding:3px 6px;color:var(--bad);white-space:nowrap;background:transparent}.row-actions{width:90px;text-align:center}.notice-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.notice-actions button{font-size:13px}.structure-hint{font-size:12px;color:var(--muted);flex-basis:100%}button:disabled{cursor:not-allowed}.draft-fallback{width:100%;min-height:180px;font:12px/1.5 monospace;margin-top:8px}.cell-edit[contenteditable="false"]{background:#f3f5f8} .column-form button{white-space:nowrap}
+.row-todo>td{background:#fffbed}.todo-badge{display:inline-block;margin:0 0 7px;padding:2px 7px;border:1px solid #e6ca7a;border-radius:5px;background:#fff1bf;color:#795818;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap}.todo-badge[hidden]{display:none}.status-legend{font-size:12px;color:var(--muted);margin:0 0 12px}.status-legend .todo-badge{margin:0 5px 0 0;vertical-align:middle}
+.progress-summary{margin:23px 0 20px;padding:20px;border:1px solid #cbd9ed;border-radius:10px;background:#fff}.progress-summary h2{font-size:19px;line-height:1.4;margin:0 0 6px}.summary-date{color:var(--muted);font-size:12px;font-weight:400;margin-left:9px}.progress-summary p{margin:6px 0 14px}.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.summary-card{padding:15px;background:#f5f8fd;border:1px solid #dce5f1;border-radius:8px}.summary-card h3{margin:0 0 9px;font-size:15px}.summary-card dl{margin:0}.summary-card dt{font-size:13px;color:var(--muted);margin-top:9px}.summary-card dd{margin:2px 0 0;font-size:14px}.summary-card strong{font-size:18px;color:#245cbb}.summary-card .regression{color:#a14f20}.summary-card small{display:block;margin-top:8px;font-size:12px;color:var(--muted)}.progress-summary details{margin-top:15px;border-top:1px solid var(--border);padding-top:12px;font-size:13px}.progress-summary summary{cursor:pointer;color:var(--blue);font-weight:600}.progress-summary details p{margin:9px 0 0}.snapshot-note{font-size:12px;color:var(--muted);margin:13px 0 0!important}@media(max-width:700px){.progress-summary{padding:15px}.summary-grid{grid-template-columns:1fr}.summary-date{display:block;margin:5px 0 0}}
+.local-effects{min-width:700px!important;table-layout:auto!important}.local-effects th,.local-effects td{min-width:0;padding:10px;font-size:13px}
+
+/* ARIES New Console · purple theme · 2026-12-02 */
+:root{
+  --bg:#f7f4fc;--panel:#fff;--ink:#352549;--muted:#756582;
+  --line:#e5ddef;--border:#e5ddef;--green:#7c3aed;--blue:#7c3aed;
+  --brand:#7c3aed;--brand-dark:#6d28d9;--dark:#2b1748;
+  --soft:#f1ebff;--green-soft:#f1ebff;--shadow:0 4px 18px #32145f0a;
+  color:var(--ink);background:var(--bg)
+}
+body{background:var(--bg);color:var(--ink)}
+a{color:#7c3aed}
+input,select,textarea{border-color:#d7cbe8;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #7c3aed18}
+:focus-visible,button:focus-visible,.button:focus-visible{outline-color:#a78bfa}
+input[type=checkbox],input[type=radio],progress{accent-color:#7c3aed}
+.console-edition{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;
+  padding:3px 8px;margin-right:9px;border:1px solid #ddd6fe;border-radius:5px;
+  background:#f1ebff;color:#6d28d9;font-size:10px;font-weight:700;line-height:1.5;letter-spacing:1.15px}
+.console-edition-heading{margin:0 0 9px}
+.button.primary:hover:enabled{background:#6d28d9;border-color:#6d28d9}
+.button.secondary{background:#fff;border-color:#d7cbe8;color:#4f3379}
+.button.subtle{background:#f6f2fc;border-color:#e5ddef;color:#614886}
+.button.ghost{color:#756582}
+.eyebrow{color:#8169a4}
+.environment{background:#f1ebff;border-color:#decff5;border-left-color:#7c3aed}
+.environment code{color:#614886}
+tbody tr.selected,#case-table tr.selected,.history-table tbody tr.selected{background:#f1ebff}
+.review-actions .button:not(.danger){border-color:#d1bcf1;color:#5924a9;background:#f8f3ff}
+th{background:#f7f4fc;color:#756582}
+
+
+</style>
+</head>
+<body>
+<main>
+ <header><div><span class="console-edition console-edition-heading">NEW CONSOLE</span><h1>沙箱性能优化记录</h1><p class="subtitle">共同记录优化方法、衡量指标与 ARM / x86 效果。点击单元格直接编辑，修改会自动保存。</p></div><span class="badge">共享编辑</span></header>
+ <section class="progress-summary" aria-labelledby="summary-title"><h2 id="summary-title">项目优化进展汇总</h2><p id="summary-state">通过共享链接加载汇总…</p></section>
+ <div class="toolbar">
+  <label class="editor-label">编辑者 <input id="editor" maxlength="80" placeholder="填写名字，方便同事追踪" autocomplete="nickname"></label>
+  <form id="column-form" class="column-form"><label for="column-name">新列名称</label><input id="column-name" maxlength="80" placeholder="例如：验证状态" autocomplete="off"><button type="submit" id="add-column" data-structure>＋ 添加列</button></form>
+  <button type="button" id="retry" hidden>重试未保存修改</button><button type="button" id="copy">复制 Markdown</button><button type="button" id="csv">下载 CSV</button><button type="button" id="add" data-structure class="primary">＋ 添加优化项</button>
+ <span id="structure-hint" class="structure-hint">增删行列前，请等待单元格修改保存完成。</span>
+ </div>
+ <div id="notice" class="notice" role="alert" hidden></div>
+ <div id="structure-notice" class="notice" role="alert" hidden><strong id="structure-title">同事调整了表格结构</strong><div id="structure-message"></div><div class="notice-actions"><button type="button" id="copy-drafts">复制当前草稿</button><button type="button" id="download-drafts">下载草稿 CSV</button><button type="button" id="accept-structure">采用最新表格</button></div><textarea id="draft-fallback" class="draft-fallback" readonly hidden aria-label="可手动复制的表格草稿"></textarea></div>
+ <p class="status-legend"><span class="todo-badge" aria-hidden="true">TODO</span>验证状态包含 TODO 的候选项以淡黄色显示；已试验但待复现的项目保留其实际状态。</p>
+ <div id="connection" class="connection" role="status" aria-live="polite">正在加载共享表格…</div>
+ <div class="table-wrap"><table aria-label="沙箱性能优化共享表格"><colgroup id="colgroup"></colgroup><thead><tr id="headers"></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty">正在加载…</div></div>
+ <footer><span>自动保存 · 每 4 秒同步同事的修改 · 冲突时保留你的内容，等待你确认</span><span id="revision"></span></footer>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+'use strict';
+(() => {
+ const $ = id => document.getElementById(id);
+ let headers = [], columnIds = [], rowOrder = [];
+ const rowMap = new Map(), stateMap = new Map();
+ const storageKey = 'aries-table-token:' + location.pathname;
+ let token = new URLSearchParams(location.hash.slice(1)).get('token') || '';
+ try { if(token) sessionStorage.setItem(storageKey, token); else token = sessionStorage.getItem(storageKey) || ''; } catch (_) {}
+ try { $('editor').value = localStorage.getItem('aries-table-editor') || ''; } catch (_) {}
+ $('editor').addEventListener('input', () => { try { localStorage.setItem('aries-table-editor', $('editor').value); } catch (_) {} });
+ let revision = 0, loaded = false, polling = false, structureBusy = false, pendingSnapshot = null, copyFallbackOpen = false, connectionError = '', lastSynced = '', toastTimer;
+ const cellKey = (rowId,column) => rowId + ':' + column;
+ function editor() { return $('editor').value.trim() || '未署名'; }
+ function safeText(node, text) { if(node.textContent !== text) node.textContent = text; }
+ function dateText(value) { if(!value) return ''; const d = new Date(value); return Number.isNaN(d.valueOf()) ? '' : d.toLocaleString('zh-CN',{hour12:false}); }
+ function toast(message) { safeText($('toast'), message); $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => {$('toast').hidden = true;}, 4500); }
+ function setRevision(value) { revision = Math.max(revision, Number(value) || 0); safeText($('revision'), '版本 ' + revision); }
+ function hasDrafts() { return [...stateMap.values()].some(s => s.dirty || s.saving || s.conflict || s.error); }
+ function isInteracting() { return inSelection($('rows').closest('table')) || [...stateMap.values()].some(s => document.activeElement === s.el); }
+ function updateOverall() {
+  const states = [...stateMap.values()];
+  const conflicts = states.filter(s=>s.conflict).length, failed = states.filter(s=>s.error).length, saving = states.filter(s=>s.saving).length, dirty = states.filter(s=>s.dirty).length;
+  let text = !loaded ? '正在加载共享表格…' : '所有修改已保存' + (lastSynced ? ' · 最近同步 ' + lastSynced : '');
+  if(dirty) text = dirty + ' 个单元格尚未保存';
+  if(saving) text += ' · ' + saving + ' 个正在保存';
+  if(conflicts) text += ' · ' + conflicts + ' 处冲突，请在单元格中处理';
+  if(failed) text += ' · 保存失败，可重试';
+  if(pendingSnapshot) text += ' · 表格结构待同步，草稿保留在当前页面';
+  if(connectionError) text += ' · ' + connectionError;
+  safeText($('connection'), text); $('connection').classList.toggle('bad', !!(conflicts || failed || connectionError || pendingSnapshot));
+  $('retry').hidden = !failed || !!pendingSnapshot;
+  const locked = !loaded || !token || structureBusy || hasDrafts() || !!pendingSnapshot;
+  document.querySelectorAll('[data-structure]').forEach(button => {button.disabled = locked || (button.dataset.action === 'delete-column' && columnIds.length <= 1) || (button.id === 'add-column' && columnIds.length >= 20); button.title = locked && loaded ? '请先保存修改、处理冲突或同步最新表格' : '';});
+  $('column-name').disabled = structureBusy;
+  $('accept-structure').disabled = structureBusy || saving > 0;
+  $('structure-notice').hidden = !pendingSnapshot && !copyFallbackOpen;
+  $('accept-structure').hidden = !pendingSnapshot;
+  safeText($('structure-title'),pendingSnapshot?'同事调整了表格结构':'复制表格草稿');
+  if(pendingSnapshot) safeText($('structure-message'), hasDrafts() ? '当前未保存内容和冲突已保留，自动保存暂缓。请先复制或下载草稿，再采用最新表格；被删除的行列不会自动重建。' : '正在编辑或选择的文字已保留。结束编辑/选择后会自动同步，也可以点击“采用最新表格”。');
+  safeText($('structure-hint'), structureBusy ? '正在更新表格结构…' : locked && loaded ? '增删行列暂不可用：请先保存单元格修改并处理冲突。' : '可添加列、删除行或列；删除操作会要求再次确认。至少保留 1 列，最多 20 列。');
+ }
+ async function request(path, method = 'GET', body) {
+  const ac = new AbortController(); const timeout = setTimeout(()=>ac.abort(), 15000);
+  try {
+   const response = await fetch('./api/' + path, {method, headers:{'X-Edit-Token':token, 'X-Table-Schema':'2', ...(body ? {'Content-Type':'application/json'} : {})},body:body ? JSON.stringify(body) : undefined, credentials:'same-origin',cache:'no-store',signal:ac.signal});
+   let data; try {data = await response.json();} catch (_) {throw new Error('服务器返回格式异常，请稍后重试');}
+   if(!response.ok) { const err = new Error(response.status === 401 || response.status === 403 ? '编辑链接无效或权限已失效，请使用完整的共享链接' : response.status === 409 ? (data.error === 'client_refresh_required' ? '表格结构已更新，请先复制草稿，再刷新页面使用新版编辑器' : data.error === 'revision_conflict' ? '同事刚刚更新了表格，请同步后重新操作' : '内容已被同事修改') : response.status === 404 ? '该行或列已被删除，当前草稿仍保留在页面中' : response.status === 400 ? '操作未完成，请检查输入；列名称最多 80 字，列数范围 1–20' : '服务器暂时无法保存（' + response.status + '）'); err.status=response.status; err.data=data; throw err; }
+   return data;
+  } catch(err) { if(err.name === 'AbortError') throw new Error('请求超时，修改仍保留在页面中'); if(err instanceof TypeError) throw new Error('网络连接失败，修改仍保留在页面中'); throw err; }
+  finally { clearTimeout(timeout); }
+ }
+ function inSelection(node) { const selection = window.getSelection(); if(!selection || selection.isCollapsed || !selection.rangeCount) return false; for(let i=0;i<selection.rangeCount;i++) {try {if(selection.getRangeAt(i).intersectsNode(node)) return true;} catch (_) {}} return false; }
+ function fieldText(el) {return el.innerText.replace(/\r\n?/g,'\n');}
+ function updateRowState(rowId) {
+  const tr=rowMap.get(rowId);if(!tr)return;
+  const statusIndex=headers.findIndex(name=>name.trim()==='验证状态');
+  const status=statusIndex<0?'':String(stateMap.get(cellKey(rowId,columnIds[statusIndex]))?.draft || '');
+  const todo=/\bTODO\b/i.test(status);tr.classList.toggle('row-todo',todo);
+  const action=tr.querySelector('.row-actions');if(!action)return;
+  let badge=tr.querySelector('.todo-badge');if(!badge){badge=document.createElement('span');badge.className='todo-badge';badge.textContent='TODO';badge.contentEditable='false';badge.setAttribute('aria-label','TODO：尚未验证的候选优化项');}
+  const target=statusIndex<0?action:stateMap.get(cellKey(rowId,columnIds[statusIndex]))?.td || action;
+  if(badge.parentNode!==target)target.prepend(badge);badge.hidden=!todo;
+ }
+ function renderStatus(s) {
+  let text = '', kind = '';
+  if(s.conflict) {text='有冲突 · 你的内容尚未保存';kind='error';}
+  else if(s.saving) {text='正在保存…';kind='pending';}
+  else if(s.error) {text=s.error;kind='error';}
+  else if(s.dirty) {text=pendingSnapshot?'草稿已保留 · 等待同步结构':'尚未保存…';kind='pending';}
+  else if(s.server.updated_at) {text='已保存 ' + dateText(s.server.updated_at) + (s.server.updated_by ? ' · ' + s.server.updated_by : '');}
+  safeText(s.status,text); s.status.className='cell-status' + (kind?' '+kind:'');
+  s.conflictBox.hidden=!s.conflict;
+  if(s.conflict) safeText(s.remoteValue,String(s.conflict.value ?? ''));
+  updateRowState(s.rowId);updateOverall();
+ }
+ function applyRemote(s, cell) {
+  if(!cell || Number(cell.version) < Number(s.server.version)) return;
+  if(s.dirty || s.saving || s.conflict || document.activeElement === s.el || inSelection(s.el)) { s.pendingRemote=cell; return; }
+  s.server=cell; s.draft=String(cell.value ?? ''); s.baseVersion=cell.version; s.pendingRemote=null; safeText(s.el,s.draft); renderStatus(s);
+ }
+ function schedule(s) {clearTimeout(s.timer); if(s.dirty && !s.conflict && !s.saving && !pendingSnapshot && !structureBusy) s.timer=setTimeout(()=>save(s),650);}
+ async function save(s) {
+  clearTimeout(s.timer); if(!s.dirty || s.saving || s.conflict || pendingSnapshot || structureBusy) return;
+  const sent = s.draft, expected = s.baseVersion;
+  s.saving=true; s.error=''; renderStatus(s);
+  try {
+   const result=await request('cell','PATCH',{row_id:s.rowId,column:s.column,value:sent,expected_version:expected,editor:editor()});
+   s.server=result.cell; s.baseVersion=result.cell.version; s.error=''; s.pendingRemote=null; setRevision(result.revision);
+   s.dirty=s.draft !== sent; if(!s.dirty) s.draft=String(result.cell.value ?? '');
+  } catch(err) {
+   if(err.status===409 && err.data && err.data.cell) {s.conflict=err.data.cell;setRevision(err.data.revision);}
+   else {s.error=err.message;if(err.status===404) sync();}
+  } finally {s.saving=false;renderStatus(s);if(s.dirty && !s.error && !s.conflict) schedule(s);}
+ }
+ function createCell(rowId,column,cell,labelText) {
+  const td=document.createElement('td');td.dataset.columnId=column; const el=document.createElement('div');el.className='cell-edit';try{el.contentEditable='plaintext-only';}catch(_){el.contentEditable='true';}el.setAttribute('role','textbox');el.setAttribute('aria-multiline','true');el.setAttribute('aria-label',labelText);el.spellcheck=false;
+  const status=document.createElement('div');status.className='cell-status';
+  const conflictBox=document.createElement('div');conflictBox.className='cell-conflict';conflictBox.hidden=true;
+  const label=document.createElement('div');label.textContent='同事已保存新内容，请选择：'; const remoteValue=document.createElement('div');remoteValue.className='server-value';
+  const actions=document.createElement('div');actions.className='conflict-actions';
+  const accept=document.createElement('button');accept.type='button';accept.textContent='采用服务器版本';
+  const override=document.createElement('button');override.type='button';override.textContent='用我的内容覆盖';
+  actions.append(accept,override);conflictBox.append(label,remoteValue,actions);td.append(el,status,conflictBox);
+  const s={rowId,column,td,el,status,conflictBox,remoteValue,server:cell,draft:String(cell.value??''),baseVersion:cell.version,dirty:false,saving:false,error:'',conflict:null,pendingRemote:null,timer:null};
+  safeText(el,s.draft);stateMap.set(cellKey(rowId,column),s);
+  el.addEventListener('input',()=>{if(!s.dirty && !s.saving) s.baseVersion=s.server.version;s.draft=fieldText(el);s.dirty=true;s.error='';renderStatus(s);schedule(s);});
+  el.addEventListener('blur',()=>{if(s.dirty) save(s);else if(s.pendingRemote) applyRemote(s,s.pendingRemote);});
+  function insertPlainText(text,range){const selection=window.getSelection();if(!selection || !range || !el.contains(range.commonAncestorContainer))return;range.deleteContents();const node=document.createTextNode(text);range.insertNode(node);range.setStartAfter(node);range.collapse(true);selection.removeAllRanges();selection.addRange(range);el.dispatchEvent(new Event('input',{bubbles:true}));}
+  el.addEventListener('paste',event=>{event.preventDefault();const selection=window.getSelection();insertPlainText(event.clipboardData?.getData('text/plain')||'',selection?.rangeCount?selection.getRangeAt(0):null);});
+  el.addEventListener('dragover',event=>{event.preventDefault();if(event.dataTransfer)event.dataTransfer.dropEffect='copy';});
+  el.addEventListener('drop',event=>{event.preventDefault();const text=event.dataTransfer?.getData('text/plain')||'';if(!text)return;let range=null;if(document.caretPositionFromPoint){const pos=document.caretPositionFromPoint(event.clientX,event.clientY);if(pos){range=document.createRange();range.setStart(pos.offsetNode,pos.offset);range.collapse(true);}}else if(document.caretRangeFromPoint){range=document.caretRangeFromPoint(event.clientX,event.clientY);}if(!range || !el.contains(range.commonAncestorContainer)){range=document.createRange();range.selectNodeContents(el);range.collapse(false);}el.focus();insertPlainText(text,range);});
+  el.addEventListener('keydown',event=>{if((event.ctrlKey || event.metaKey) && event.key==='Enter'){event.preventDefault();el.blur();}});
+  accept.addEventListener('click',()=>{const current=s.conflict;if(!current)return;s.conflict=null;s.dirty=false;s.error='';s.server=current;s.baseVersion=current.version;s.draft=String(current.value??'');s.pendingRemote=null;safeText(el,s.draft);renderStatus(s);});
+  override.addEventListener('click',()=>{if(!s.conflict)return;if(pendingSnapshot){toast('表格结构已改变，请先复制草稿并采用最新表格');return;}s.baseVersion=s.conflict.version;s.server=s.conflict;s.conflict=null;s.error='';s.dirty=true;save(s);});
+  renderStatus(s);return td;
+ }
+ function makeDeleteButton(label, action, id) {
+  const button=document.createElement('button');button.type='button';button.className='delete';button.dataset.structure='';button.dataset.action=action;if(action==='delete-column')button.dataset.deleteColumn=id;else button.dataset.deleteRow=id;button.setAttribute('aria-label',label);button.textContent=action==='delete-column'?'删列':'删除行';
+  button.addEventListener('click',()=>deleteItem(action,id));return button;
+ }
+ function renderHeaders() {
+  const group=$('colgroup'), row=$('headers');group.replaceChildren();row.replaceChildren();let minWidth=90;
+  headers.forEach((name,index)=>{const col=document.createElement('col'),width=name.trim()==='序号'?112:name==='说明'?360:index===0?180:210;col.style.width=width+'px';group.append(col);minWidth+=width;const th=document.createElement('th');th.scope='col';const content=document.createElement('div');content.className='head-content';const label=document.createElement('span');label.textContent=name;content.append(label,makeDeleteButton('删除列：'+name,'delete-column',columnIds[index]));th.append(content);row.append(th);});
+  const col=document.createElement('col');col.style.width='90px';group.append(col);const th=document.createElement('th');th.scope='col';th.textContent='行操作';row.append(th);$('rows').closest('table').style.minWidth=minWidth+'px';
+ }
+ function validateSnapshot(data) {
+  if(!Array.isArray(data.columns) || !Array.isArray(data.column_ids) || data.columns.length!==data.column_ids.length || data.columns.length<1 || !Array.isArray(data.rows) || data.columns.some(c=>typeof c!=='string') || data.column_ids.some(id=>!Number.isSafeInteger(id)) || new Set(data.column_ids).size!==data.column_ids.length || data.rows.some(row=>!row || typeof row.id!=='string' || !Array.isArray(row.cells) || row.cells.length!==data.columns.length) || new Set(data.rows.map(r=>r.id)).size!==data.rows.length) throw new Error('表格数据格式异常');
+ }
+ function structureChanged(data) {return JSON.stringify(columnIds)!==JSON.stringify(data.column_ids) || JSON.stringify(headers)!==JSON.stringify(data.columns) || JSON.stringify(rowOrder)!==JSON.stringify(data.rows.map(row=>row.id));}
+ function applySnapshot(data,force=false) {
+  validateSnapshot(data);if(Number(data.revision)<revision)return false;
+  const changed=loaded && structureChanged(data);
+  if(changed && !force && (hasDrafts() || isInteracting())) {pendingSnapshot=data;setRevision(data.revision);for(const s of stateMap.values())clearTimeout(s.timer);updateOverall();return false;}
+  if(force) {for(const s of stateMap.values()) clearTimeout(s.timer);stateMap.clear();rowMap.clear();$('rows').replaceChildren();}
+  pendingSnapshot=null;if(force){copyFallbackOpen=false;$('draft-fallback').hidden=true;}
+  const headerChanged=JSON.stringify(columnIds)!==JSON.stringify(data.column_ids) || JSON.stringify(headers)!==JSON.stringify(data.columns);
+  headers=data.columns.slice();columnIds=data.column_ids.slice();rowOrder=data.rows.map(row=>row.id);
+  if(headerChanged || force)renderHeaders();
+  const allowedRows=new Set(rowOrder),allowedColumns=new Set(columnIds);
+  for(const [id,tr] of rowMap)if(!allowedRows.has(id)){tr.remove();rowMap.delete(id);}
+  for(const [key,s] of stateMap)if(!allowedRows.has(s.rowId) || !allowedColumns.has(s.column)){clearTimeout(s.timer);s.td.remove();stateMap.delete(key);}
+  data.rows.forEach(row=>{
+   let tr=rowMap.get(row.id);const added=!tr;if(added){tr=document.createElement('tr');tr.dataset.rowId=row.id;rowMap.set(row.id,tr);}
+   row.cells.forEach((cell,index)=>{const column=columnIds[index];const existing=stateMap.get(cellKey(row.id,column));if(existing){applyRemote(existing,cell);existing.el.setAttribute('aria-label',headers[index]);}else tr.append(createCell(row.id,column,cell,headers[index]));});
+   if(added || changed || force){for(const column of columnIds)tr.append(stateMap.get(cellKey(row.id,column)).td);let action=tr.querySelector('.row-actions');if(!action){action=document.createElement('td');action.className='row-actions';action.append(makeDeleteButton('删除此行','delete-row',row.id));}tr.append(action);$('rows').append(tr);}
+   updateRowState(row.id);
+  });
+  setRevision(data.revision);loaded=true;connectionError='';lastSynced=new Date().toLocaleTimeString('zh-CN',{hour12:false});$('empty').hidden=data.rows.length>0;safeText($('empty'),'暂无记录，点击“添加优化项”开始');$('notice').hidden=true;updateOverall();return true;
+ }
+ let summaryLoaded=false,summaryLoading=false;
+ async function loadSummary() {
+  if(summaryLoaded || summaryLoading)return;summaryLoading=true;
+  try {const data=await request('summary');if(typeof data.html!=='string')throw new Error('汇总格式异常');
+   document.querySelector('.progress-summary').innerHTML=data.html;summaryLoaded=true;
+  } catch(err) {const node=$('summary-state');if(node)safeText(node,'汇总暂未加载：'+err.message);}
+  finally {summaryLoading=false;}
+ }
+ async function sync() {
+  if(polling || !token || structureBusy) return;polling=true;
+  try {const data=await request('table');applySnapshot(data);connectionError='';loadSummary();}
+  catch(err){connectionError=err.message;if(!loaded)safeText($('empty'),'表格加载失败，将自动重试');}
+  finally{polling=false;updateOverall();}
+ }
+ function setStructureBusy(value) {structureBusy=value;for(const s of stateMap.values())s.el.contentEditable=value?'false':'plaintext-only';updateOverall();}
+ async function changeStructure(path,method,body,success) {
+  if(!loaded || structureBusy || hasDrafts() || pendingSnapshot){toast('请先保存修改、处理冲突或同步最新表格');return false;}
+  setStructureBusy(true);
+  try {const result=await request(path,method,{...body,expected_revision:revision,editor:editor()});setRevision(result.revision);const data=await request('table');applySnapshot(data);toast(success);return result;}
+  catch(err){toast(err.message);connectionError=err.message;return false;}
+  finally{setStructureBusy(false);sync();}
+ }
+ async function deleteItem(action,id) {
+  if(hasDrafts() || pendingSnapshot || structureBusy)return;
+  const isColumn=action==='delete-column';if(isColumn && columnIds.length<=1){toast('表格至少保留 1 列');return;}
+  const label=isColumn?headers[columnIds.indexOf(id)]:String(stateMap.get(cellKey(id,columnIds[0]))?.draft || '空白行').slice(0,80);
+  if(!window.confirm(isColumn?'确定删除“'+label+'”这一列？该列所有行的内容都会从共享表格移除，所有同事都会看到此变化。删除后无法在页面撤销。':'确定删除“'+label+'”这一行？该行所有列的内容都会从共享表格移除，所有同事都会看到此变化。删除后无法在页面撤销。'))return;
+  await changeStructure((isColumn?'columns/':'rows/')+encodeURIComponent(id),'DELETE',{},isColumn?'已删除该列':'已删除该行');
+ }
+ $('add').addEventListener('click',async()=>{const result=await changeStructure('rows','POST',{},'已添加空白优化项');if(result && result.row && !pendingSnapshot)stateMap.get(cellKey(result.row.id,columnIds[0]))?.el.focus();});
+ $('column-form').addEventListener('submit',async event=>{event.preventDefault();const name=$('column-name').value.trim();if(!name){toast('请填写新列名称');$('column-name').focus();return;}if(columnIds.length>=20){toast('最多添加 20 列');return;}if(await changeStructure('columns','POST',{name},'已添加列：'+name))$('column-name').value='';});
+ $('retry').addEventListener('click',()=>{for(const s of stateMap.values())if(s.dirty && s.error && !s.conflict)save(s);sync();});
+ function matrix() {return [headers,...rowOrder.map(id=>columnIds.map(column=>stateMap.get(cellKey(id,column)).draft))];}
+ function markdown() {const escape=v=>String(v).replace(/\\/g,'\\\\').replace(/\|/g,'\\|').replace(/\r?\n/g,'<br>');const lines=matrix().map(row=>'| '+row.map(escape).join(' | ')+' |');lines.splice(1,0,'| '+headers.map(()=>'---').join(' | ')+' |');return lines.join('\n');}
+ async function copyTable(drafts=false) {
+  if(!loaded){toast('请等待表格加载完成');return;}const text=markdown();
+  try{await navigator.clipboard.writeText(text);toast(drafts?'已复制当前表格及全部草稿；采用最新表格后可粘贴回需要的位置':'已复制表格（含当前未保存内容）');}
+  catch(_){copyFallbackOpen=true;const fallback=$('draft-fallback');fallback.value=text;fallback.hidden=false;$('structure-notice').hidden=false;safeText($('structure-message'),'浏览器未允许自动复制，请在下面文本框中手动复制；内容包含当前未保存的草稿。');fallback.focus();fallback.select();toast('请手动复制下方已选中的表格文本');}
+ }
+ function exportCsv() {if(!loaded){toast('请等待表格加载完成');return;}const quote=value=>{let s=String(value);if(/^[\s\uFEFF]*[=+\-@]/.test(s) || /^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};const contents='\uFEFF'+matrix().map(row=>row.map(quote).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([contents],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='沙箱性能优化记录-'+new Date().toISOString().slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已导出 CSV（含当前未保存内容）');}
+ $('copy').addEventListener('click',()=>copyTable());$('copy-drafts').addEventListener('click',()=>copyTable(true));$('csv').addEventListener('click',exportCsv);$('download-drafts').addEventListener('click',exportCsv);
+ $('accept-structure').addEventListener('click',async()=>{
+  if(!pendingSnapshot || structureBusy || [...stateMap.values()].some(s=>s.saving))return;
+  if(hasDrafts() && !window.confirm('采用最新表格会放弃当前未保存内容和冲突草稿。请先用“复制当前草稿”或“下载草稿 CSV”留存。确认已经保存需要的内容并继续？'))return;
+  setStructureBusy(true);
+  try{const data=await request('table');validateSnapshot(data);applySnapshot(data,true);toast('已采用最新表格；可把保留的草稿粘贴回来');}catch(err){toast(err.message);}finally{setStructureBusy(false);}
+ });
+ window.addEventListener('beforeunload',event=>{if(hasDrafts()){event.preventDefault();event.returnValue='';}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+ if(!token) {safeText($('summary-state'),'请使用完整共享链接查看汇总。');safeText($('notice'),'请使用包含编辑凭据的完整共享链接打开此页面。');$('notice').hidden=false;safeText($('empty'),'尚未获得编辑权限');connectionError='缺少共享链接中的编辑凭据';updateOverall();}
+ else {sync();setInterval(()=>{if(!document.hidden)sync();},4000);}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+:root{font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#20332c;background:#f6f8f6}*{box-sizing:border-box}body{margin:0}main{max-width:1480px;margin:auto;padding:22px}h1{font-size:27px;margin:2px 0 12px}h2{font-size:21px;margin:24px 0 12px}h3{font-size:17px;margin:0 0 14px}p{margin:8px 0 14px}.eyebrow{font-size:12px;letter-spacing:2px;color:#647a6f}.notice{background:#fff5d9;border:1px solid #dcc793;border-left:4px solid #b57b1a;border-radius:10px;padding:18px}.card{background:white;border:1px solid #dce3dd;border-radius:12px;margin:16px 0;padding:20px}.title{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:10px 0 16px}.title h2,.title h3{margin-right:auto}.grow{flex:1;min-width:240px}label{display:block;font-weight:600}input:not([type=checkbox]),select,textarea{font:inherit;display:block;max-width:100%;padding:10px;border:1px solid #bdcbc2;border-radius:6px;background:#fff;color:inherit}select,textarea{width:100%}textarea{margin:10px 0}input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin:0 8px 0 0}button,a{font:inherit;cursor:pointer}button{background:#e9efe9;border:1px solid #bacabd;border-radius:6px;padding:9px 14px;color:#20332c}button:enabled:hover{background:#d8e8dc}button:disabled{cursor:not-allowed;opacity:.48}.danger{color:#8a2525}.error{color:#a62e2e;background:#ffeded;padding:12px;border-radius:6px}.muted{color:#657369;font-size:13px}code{overflow-wrap:anywhere}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;background:white}th,td{padding:12px;border-bottom:1px solid #e1e8e2;text-align:left;vertical-align:top;font-size:14px}th{background:#edf2ed;color:#52665a}td code{font-size:12px}td .muted{display:block;min-width:100px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,Menlo,monospace;user-select:text}.parameters{display:flex;flex-wrap:wrap;gap:20px;margin:20px 0}.parameters label{min-width:150px}[hidden]{display:none!important}a{color:#215d45}@media(max-width:650px){main{padding:12px}.title{align-items:stretch}.grow{min-width:100%}th,td{padding:8px}}
+
+
+/* ARIES New Console · purple theme · 2026-12-02 */
+:root{
+  --bg:#f7f4fc;--panel:#fff;--ink:#352549;--muted:#756582;
+  --line:#e5ddef;--border:#e5ddef;--green:#7c3aed;--blue:#7c3aed;
+  --brand:#7c3aed;--brand-dark:#6d28d9;--dark:#2b1748;
+  --soft:#f1ebff;--green-soft:#f1ebff;--shadow:0 4px 18px #32145f0a;
+  color:var(--ink);background:var(--bg)
+}
+body{background:var(--bg);color:var(--ink)}
+a{color:#7c3aed}
+input,select,textarea{border-color:#d7cbe8;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #7c3aed18}
+:focus-visible,button:focus-visible,.button:focus-visible{outline-color:#a78bfa}
+input[type=checkbox],input[type=radio],progress{accent-color:#7c3aed}
+.console-edition{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;
+  padding:3px 8px;margin-right:9px;border:1px solid #ddd6fe;border-radius:5px;
+  background:#f1ebff;color:#6d28d9;font-size:10px;font-weight:700;line-height:1.5;letter-spacing:1.15px}
+.console-edition-heading{margin:0 0 9px}
+.button.primary:hover:enabled{background:#6d28d9;border-color:#6d28d9}
+.button.secondary{background:#fff;border-color:#d7cbe8;color:#4f3379}
+.button.subtle{background:#f6f2fc;border-color:#e5ddef;color:#614886}
+.button.ghost{color:#756582}
+.eyebrow{color:#8169a4}
+.environment{background:#f1ebff;border-color:#decff5;border-left-color:#7c3aed}
+.environment code{color:#614886}
+tbody tr.selected,#case-table tr.selected,.history-table tbody tr.selected{background:#f1ebff}
+.review-actions .button:not(.danger){border-color:#d1bcf1;color:#5924a9;background:#f8f3ff}
+th{background:#f7f4fc;color:#756582}
+
+/* Main navigation and workspace. Success, warning and error colors stay semantic. */
+.sidebar{background:linear-gradient(180deg,#2b1748 0%,#1b102e 100%);color:#ede9fe}
+.sidebar .brand{color:#fff}
+.sidebar .brand small{font-size:10px;font-weight:650;letter-spacing:1.45px;color:#c4b5fd;margin-top:2px}
+.nav-label{color:#aa8ed3}
+.sidebar .nav-item{color:#ccb9e8}
+.sidebar .nav-item:hover{background:#402663;color:#fff}
+.sidebar .nav-item.active{background:#7c3aed;color:#fff;box-shadow:inset 3px 0 #c4b5fd,0 4px 12px #13072626}
+.sidebar .nav-item.active:hover{background:#6d28d9}
+.nav-count{background:#513575;color:#ede9fe}
+.nav-item.active .nav-count{background:#ffffff24;color:#fff}
+.sidebar-bottom{border-color:#412964}
+.sidebar-bottom p{color:#b49fd4}
+.sidebar-bottom small{color:#987cc3}
+.sidebar-bottom .badge{background:#3d1d6d;color:#ddd6fe}
+.customer-nav-group .customer-nav-child{border-left-color:#53367e}
+.topbar{background:#ffffffed;border-bottom-color:#e5ddef}
+.slash{color:#c6b8da}
+.environment-bar:not(.production){background:#f1ebff;border-color:#decdf8}
+.environment-bar code{color:#6e5297}
+.badge.gray{background:#ede9fe;color:#6d28d9}
+.badge.neutral{background:#f2eef9;color:#796695}
+.case-card:has(input:checked){border-color:#a78bfa;background:#f6f0ff;box-shadow:0 0 0 1px #8b5cf625}
+.case-category{color:#8f7bac}
+.case-card .tool{color:#806b9f;border-color:#e5ddef}
+.case-method summary{color:#7c3aed}
+.field{color:#58407b}
+.field small,.stats small{color:#8f7ea8}
+td{color:#58407b}
+td .subline{color:#9181a8}
+.progress-track{background:#eee7f8}
+.progress-track>div{background:#8b5cf6}
+.job-log{background:#f7f4fc;border-color:#e5dcf2;color:#6f5b8d}
+.sandbox-create>.sandbox-template-context,.concurrent-template{background:#f8f3ff;border-color:#e2d6f5}
+.sandbox-template-context .template-scope-note{border-color:#e5ddef;color:#695389}
+.concurrent-slot{background:#f9f6fe}
+.script-results-table th{background:#f5eeff}
+.script-results-table th,.script-results-table td{border-bottom-color:#e5ddef}
+.terminal-panel{background:#1c0c34;border-color:#361e5a;box-shadow:0 10px 30px #2b174812}
+.terminal-toolbar{background:#291349;border-bottom-color:#402863}
+.terminal-toolbar h2{color:#dacaf2}
+.terminal-toolbar code{color:#a488cf}
+.terminal-button{background:#3c2065;border-color:#543680;color:#d8c4f5}
+#terminal-output{color:#e2d4f7}
+#terminal-form{border-top-color:#402863;color:#ad7df5}
+#terminal-command{color:#efe5ff}
+#terminal-command::placeholder{color:#9072be}
+.terminal-footer{border-color:#402863;color:#a488cf}
+
+/* Shanghai uses native buttons rather than the shared button classes. */
+body.new-console-shanghai button{background:#f1ebff;border-color:#d1bcf1;color:#5924a9}
+body.new-console-shanghai button:enabled:hover{background:#ede9fe;border-color:#b893f0}
+body.new-console-shanghai #create,body.new-console-shanghai #run-command{background:#7c3aed;border-color:#7c3aed;color:#fff}

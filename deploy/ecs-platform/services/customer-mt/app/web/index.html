@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>MT 用例 · npm install · New Console</title>
+  <link rel="stylesheet" href="./style.css?v=new-console-purple-20261202">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div><span class="console-edition console-edition-heading">NEW CONSOLE</span><h1>npm install</h1><p>固定依赖，比较冷安装与热安装性能。</p></div>
+      <nav class="page-jumps" aria-label="本页导航"><a href="#config-heading">运行配置</a><a href="#history-heading">运行记录</a><a href="#detail-heading">结果详情</a></nav>
+    </header>
+    <div id="page-message" class="notice" hidden role="status"></div>
+    <section class="card case-card" aria-labelledby="case-heading">
+      <div class="case-summary"><label class="check-label"><input id="case-selected" type="checkbox" checked aria-label="选择 npm install 用例"><strong id="case-heading">依赖安装性能</strong></label><span class="case-tag">CASE-NPM-001</span><p>9 个固定依赖 · 同一份 Lock · 逐轮记录耗时和安装结果</p></div>
+      <details class="fixture-details"><summary>查看固定依赖与统计口径</summary><div class="details-content"><div id="dependencies" class="dependency-list"></div><p>所有平台使用同一份 <code>package.json</code> 与 <code>package-lock.json</code>，Lock 固定直接及间接依赖版本，避免每次下载不同版本。预检与安装后均核对；固定 Node 工具链仅放入本次工作目录，不升级系统 Node。</p><p id="fixture-hash" class="mono wrap">Lock 校验值加载中…</p><div class="method-grid"><div><strong>冷安装</strong><p>删除本用例的 node_modules，使用空的独立 npm 缓存。重试同样使用新缓存，失败记录保留。</p></div><div><strong>热安装</strong><p>删除本用例的 node_modules，保留已验证安装成功的 npm 缓存。只测热安装时先准备缓存，准备轮不计入热安装。</p></div><div><strong>耗时与数据量</strong><p>耗时仅覆盖 npm 子进程；不含沙箱创建、预检和文件统计。文件数及字节数是安装后的 node_modules 逻辑大小，不代表网络下载流量。</p></div></div><p class="muted">3 秒为客户参考目标，超过不等于安装失败。统计均值只含成功轮；失败、超时与重试均逐条保留。</p></div></details>
+    </section>
+    <section class="card" aria-labelledby="config-heading">
+      <div class="section-heading"><h2 id="config-heading">运行配置</h2><button id="refresh-environment" class="button subtle" type="button">刷新模板与沙箱</button></div>
+      <form id="run-form">
+        <div class="form-grid">
+          <label class="field"><span>运行平台</span><select id="provider" name="provider"><option value="huawei-x86">华为云贵阳一灰度x86</option><option value="huawei-arm">华为云贵阳一灰度arm</option><option value="huawei-shanghai-prod">华为云上海一生产</option><option value="tencent">腾讯云沙箱</option><option value="volc">火山引擎沙箱</option></select></label>
+          <label class="field"><span>沙箱来源</span><select id="sandbox-source"><option value="new">从模板创建专用沙箱</option><option value="retained">复用本页面保留的专用沙箱</option></select></label>
+          <label id="template-field" class="field span-2"><span>模板 / 镜像</span><select id="template-id"><option value="">正在加载模板…</option></select></label>
+          <label id="sandbox-field" class="field span-2" hidden><span>已保留的专用沙箱</span><select id="sandbox-id"><option value="">暂无专用沙箱</option></select></label>
+          <label class="field registry-field"><span>npm Registry</span><select id="registry"><option value="npmmirror">npmmirror 镜像源</option><option value="official">npm 官方源</option></select></label>
+          <label class="field mode-field"><span>安装模式</span><select id="mode"><option value="both">冷安装 + 热安装</option><option value="cold">仅冷安装</option><option value="hot">仅热安装（先准备缓存）</option></select></label>
+          <label class="field hot-field"><span>热安装轮数</span><input id="hot-runs" type="number" value="5" min="1" max="10" step="1" required><small>每轮重新安装 node_modules</small></label>
+          <div class="field span-2 keep-field"><label class="check-label"><input id="keep-sandbox" type="checkbox" checked><span>保留专用沙箱，供本页面再次测试</span></label><small>仅复用本页专用沙箱；保留受平台 TTL 限制。</small></div>
+          <div class="field span-2 keep-field"><label class="check-label"><input id="prepare-node" type="checkbox" checked><span>准备固定 Node.js 22.15.0</span></label><small>仅写入本次工作目录，不改系统；准备耗时单独记录。</small></div>
+        </div>
+        <details class="advanced-settings"><summary>高级参数 <span>超时、执行预算与重试</span></summary><div class="advanced-grid">
+          <label class="field"><span>单轮最多尝试</span><input id="max-attempts" type="number" value="1" min="1" max="3" step="1" required><small>1 = 不自动重试</small></label>
+          <label class="field"><span>单次安装超时（秒）</span><input id="attempt-timeout" type="number" value="900" min="30" max="1800" step="1" required></label>
+          <label class="field"><span>总执行预算（秒）</span><input id="overall-timeout" type="number" value="1800" min="60" max="2700" step="1" required><small>含准备和安装；取消及清理可能另需少量时间</small></label>
+        </div><p class="muted compact">以下是运行保护参数，可按测试需要调整，不作为客户验收阈值。</p></details>
+        <div id="production-notice" class="notice warning" hidden><label class="check-label"><input type="checkbox" id="production-confirm"><span>本次在<strong>华为云上海一生产</strong>创建沙箱并运行 npm 用例</span></label><small>agentsandbox.cn-east-3.myhuaweicloud.com · 切换环境或重新打开页面后需重新勾选。</small></div>
+        <div id="environment-message" class="notice neutral" role="status">正在加载平台配置…</div>
+        <p id="template-meta" class="mono muted wrap compact" hidden></p>
+        <div class="execution-note"><strong>先预检，再安装。</strong>检查架构、Node / npm、至少 512 MiB 可用磁盘及 Registry。使用模板时，预检也会新建计费沙箱；可能准备 Node 工具链，但不执行 npm install。</div>
+        <div class="form-actions"><button id="check-button" class="button secondary" type="button" disabled>仅环境预检</button><button id="run-button" class="button primary" type="submit" disabled>预检并运行 npm install</button><button id="resolve-request" class="button secondary" type="button" hidden>核对本次提交状态</button><span id="submit-note" class="muted" role="status"></span></div>
+      </form>
+    </section>
+    <section class="card" aria-labelledby="history-heading"><div class="section-heading"><h2 id="history-heading">运行记录</h2><button id="refresh-runs" class="button subtle" type="button">刷新记录</button></div><div class="table-scroll"><table class="history-table"><thead><tr><th>创建时间</th><th>平台 / 任务</th><th>模式</th><th>状态</th><th>当前阶段</th><th>操作</th></tr></thead><tbody id="runs-body"></tbody></table></div><p id="runs-empty" class="empty">暂无记录。选择模板并预检后，即可开始测试。</p><p id="poll-status" class="muted compact" role="status"></p></section>
+    <section id="run-detail" class="card" aria-labelledby="detail-heading" hidden>
+      <div class="section-heading detail-heading"><div><h2 id="detail-heading">运行详情</h2><p id="detail-id" class="mono muted compact"></p></div><div class="actions"><a id="download-json" class="button subtle" download>下载 JSON</a><a id="download-csv" class="button subtle" download>下载 CSV</a><button id="reconcile-button" class="button secondary" type="button" hidden>复核执行与清理</button><button id="reuse-button" class="button secondary" type="button" hidden>使用此沙箱运行</button><button id="cancel-button" class="button danger" type="button" hidden>取消运行</button></div></div>
+      <div class="run-progress"><span id="detail-status" class="status"></span><strong id="detail-phase"></strong><span id="detail-elapsed" class="muted"></span></div><p id="detail-sandbox" class="mono wrap compact"></p><p id="detail-params" class="muted compact"></p><div id="detail-error" class="notice error" hidden></div><div id="cancel-message" class="notice warning" hidden role="status"></div>
+      <div class="subsection"><h3>环境检查</h3><div id="preflight-message" class="notice neutral">等待环境检查。</div><dl id="environment-facts" class="facts"></dl><p id="runtime-preparation" class="muted wrap compact" hidden></p></div>
+      <div class="subsection"><h3>结果概览</h3><div class="summary-grid"><div><span>冷安装成功均值</span><strong id="cold-mean">—</strong></div><div><span>热安装成功均值</span><strong id="hot-mean">—</strong></div><div><span>热安装成功尝试 / 总尝试</span><strong id="hot-count">—</strong></div><div><span>缓存准备（不计入热装）</span><strong id="preparation-mean">—</strong></div></div></div>
+      <div class="subsection"><h3>逐轮结果</h3><div class="table-scroll"><table class="rounds-table"><thead><tr><th>类型 / 轮次</th><th>尝试</th><th>安装耗时（ms）</th><th>状态 / 退出码</th><th>文件数</th><th>文件字节数</th><th>3 秒参考</th><th>说明</th></tr></thead><tbody id="rounds-body"></tbody></table></div><p id="rounds-empty" class="empty">暂无安装结果；预检运行不执行 npm install。</p><p class="muted compact">灰色行是缓存准备；安装耗时、统计文件大小与 HTTP 下载流量是不同口径。失败轮同样保留实际耗时。</p></div>
+      <div class="subsection"><div class="section-heading"><h3>实时输出</h3><div class="actions"><label class="check-label"><input id="follow-log" type="checkbox" checked><span>跟随新输出</span></label><button id="copy-log" class="button subtle" type="button">复制输出</button></div></div><pre id="run-log" class="log" tabindex="0" aria-label="运行输出"></pre><p id="log-note" class="muted compact" role="status">增量追加输出，选中文字时不自动滚动。</p></div>
+      <div class="subsection"><h3>沙箱与测试目录清理</h3><p id="cleanup-note" class="wrap">等待执行结束。</p></div>
+      <details class="fixture-details"><summary>查看原始参数与结果</summary><pre id="raw-result" class="raw"></pre></details>
+    </section>
+  </main>
+</body>
+</html>

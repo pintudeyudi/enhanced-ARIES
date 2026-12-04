@@ -1,0 +1,1113 @@
+{
+  "schema": 1,
+  "source_host": "jump5",
+  "files": [
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/benchmarks.py",
+      "sha256": "6aad0af25339c87cefe71aa4be39c4b567db04ff52e662ba0056c91c619665d0",
+      "bytes": 13847,
+      "source": "jump5:gray-console/benchmarks.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/concurrent_backend_rpc.py",
+      "sha256": "ff32475bd638b3d93f50f1b528629cdbb9a75f465eebc2b2fee911775b99006a",
+      "bytes": 29007,
+      "source": "jump5:gray-console/concurrent_backend_rpc.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/concurrent_replays.py",
+      "sha256": "edb547593ea79209eff821eee5d52fc755c02062d2462e402d3a5c6bd3b5f487",
+      "bytes": 19508,
+      "source": "jump5:gray-console/concurrent_replays.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/gray_provider.py",
+      "sha256": "c6a97596605c97c91c30a6b63a6a671fb34bd9925945b5d368779e4a419b9b68",
+      "bytes": 71479,
+      "source": "jump5:gray-console/gray_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/native_borrowed.py",
+      "sha256": "198993f995603aeebea67667bd9ad8c3f9645622a02cafe5b189c89d6e08d2fe",
+      "bytes": 11393,
+      "source": "jump5:gray-console/native_borrowed.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/native_gray_adapter.py",
+      "sha256": "69728566c04b93f7851eb052fd336bb813c86faf04db4c4b079ab4cdc708a28c",
+      "bytes": 22288,
+      "source": "jump5:gray-console/native_gray_adapter.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/native_jobs.py",
+      "sha256": "aef752d086d93b033eced550bfd93b312aadab65ec762dee646db7c782a1f1b0",
+      "bytes": 50399,
+      "source": "jump5:gray-console/native_jobs.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/native_offline_check.py",
+      "sha256": "f3d28d99aba8b36e279e40335aab47efbe053eb39484f17e315e2c846fd06e95",
+      "bytes": 2346,
+      "source": "jump5:gray-console/native_offline_check.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/native_performance.py",
+      "sha256": "48ca59f81cc43ea23a7d338f856ecebd77161241f266701ae89dc719a835a32e",
+      "bytes": 29770,
+      "source": "jump5:gray-console/native_performance.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/native_profiling.py",
+      "sha256": "a7b58dc7cf7412a16a44766428678ba4d3d484b0f40c191be79a2630625b2fd0",
+      "bytes": 6751,
+      "source": "jump5:gray-console/native_profiling.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/native_progress.py",
+      "sha256": "b0f41ef6092913a1c356e9ea7cd6ce1a18a2ae37c1f201bfc74fa4295b0444fd",
+      "bytes": 19147,
+      "source": "jump5:gray-console/native_progress.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/native_reconciliation.py",
+      "sha256": "b809bb13e0f39c7edbe0704a25e1a86c4dee7654323859a2acfde1c23abf7a8f",
+      "bytes": 22710,
+      "source": "jump5:gray-console/native_reconciliation.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/owner_affinity_gate.py",
+      "sha256": "acfc1df2e5f3a2087824a4ddbcf58b5070e1037c0b0eb991632e37885ab2aa1a",
+      "bytes": 18073,
+      "source": "jump5:gray-console/owner_affinity_gate.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/probes/guest_probe.py",
+      "sha256": "478a83504fa99b6c99cd8b6a5cd40a8f4320b2e0a9aa2934bd41bb72d8ced3eb",
+      "bytes": 23087,
+      "source": "jump5:gray-console/probes/guest_probe.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/prompt_templates.json",
+      "sha256": "6df4ee61f7b21b7e5c263a0b0b5b8a635aadda51f261defe334c4d320dc11ce4",
+      "bytes": 14665,
+      "source": "jump5:gray-console/prompt_templates.json"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/resident_sandboxes.py",
+      "sha256": "8612a5ebc7df3aa3c02062c49f1eb33c9e73f3053cdfbf97701c26d180497af0",
+      "bytes": 7294,
+      "source": "jump5:gray-console/resident_sandboxes.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/sandbox_fingerprint.py",
+      "sha256": "6713cae99fa78214d1e737b9a45ae9fe401a7e6440696b8d2d2f8a2c522f07a4",
+      "bytes": 7701,
+      "source": "jump5:gray-console/sandbox_fingerprint.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/sandbox_operations.py",
+      "sha256": "5cbe2b0939d664ab4ecf0c240a4594e9e3801a470f3b0ed771a982b89a41a131",
+      "bytes": 31724,
+      "source": "jump5:gray-console/sandbox_operations.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/script_batches.py",
+      "sha256": "ac78c08c99bf8ae541216c5e566200519035d852204eec31b224276001601a28",
+      "bytes": 43703,
+      "source": "jump5:gray-console/script_batches.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/server.py",
+      "sha256": "6a1dac06c96338a0a3b8cd7575d84e1935bcfa410b59bb2027b62d17d1d4e42f",
+      "bytes": 47832,
+      "source": "jump5:gray-console/server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/template_catalog.py",
+      "sha256": "ca3b754ac32f27f4b0a1cfda7304914cbb9249d333384a792353f54b1130501c",
+      "bytes": 9424,
+      "source": "jump5:gray-console/template_catalog.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_benchmarks.py",
+      "sha256": "c63b5e32b572817c0b3158995c920649bbb80b98b6da3348aeb0193647df7f7c",
+      "bytes": 12153,
+      "source": "jump5:gray-console/test_benchmarks.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_concurrent_barrier.py",
+      "sha256": "a92f1af765bc0984f47c8703b9ef3091255961e44bdbb66d60dbe90c2acfd80b",
+      "bytes": 8075,
+      "source": "jump5:gray-console/test_concurrent_barrier.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_concurrent_replays.py",
+      "sha256": "eda7ee0a07d9debeacd07e1ba368059533d4e7d4286251fda3955a66579b449e",
+      "bytes": 37186,
+      "source": "jump5:gray-console/test_concurrent_replays.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_concurrent_routes.py",
+      "sha256": "7f86ae27038519cd6007f1da16f3054c8a57d5c5534eb90b8b5bdaf0bf45406e",
+      "bytes": 3826,
+      "source": "jump5:gray-console/test_concurrent_routes.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_concurrent_templates.py",
+      "sha256": "ba177d006bbb90ce8201cdf0561a85868458381a7bb723defee4dd8e810a9ffc",
+      "bytes": 5167,
+      "source": "jump5:gray-console/test_concurrent_templates.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_connection_retention.py",
+      "sha256": "8d704f7067a16f82d5e44d57c7e27463f7e6ad5a6147c570e92261f4452df059",
+      "bytes": 10696,
+      "source": "jump5:gray-console/test_connection_retention.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_creation_recovery.py",
+      "sha256": "8fb9206cd4eee389f2df1d6a87f8a2e5fc9dbb1fe8a35fbc669ae9fcea9a5c44",
+      "bytes": 8630,
+      "source": "jump5:gray-console/test_creation_recovery.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_engine_reuse.py",
+      "sha256": "cb6b677cbf8711793e4d55ff444c1daaa3b1d9d03976c5490addc76e2cc3b21c",
+      "bytes": 13473,
+      "source": "jump5:gray-console/test_engine_reuse.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_gray_provider.py",
+      "sha256": "c4955fc21a9a01a9deef317ce3d3c27e3e8336ba4369c1355a52d7023292bc63",
+      "bytes": 17769,
+      "source": "jump5:gray-console/test_gray_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_native_borrowed.py",
+      "sha256": "98196cb1ac623f33af6ebcade2235ee1c610833a3ece403a7da0e6a90f001887",
+      "bytes": 11340,
+      "source": "jump5:gray-console/test_native_borrowed.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_native_jobs.py",
+      "sha256": "658ab73272c4e0d66e6d940d8f013168cb92f21d0c34de9dfd81bdc9acd39295",
+      "bytes": 23229,
+      "source": "jump5:gray-console/test_native_jobs.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_native_profiling.py",
+      "sha256": "93bde35ffc88c46c248c35a2fe0fea9462545c79b1062576d3163dfc52017c46",
+      "bytes": 20630,
+      "source": "jump5:gray-console/test_native_profiling.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_native_reconciliation.py",
+      "sha256": "0ead3b70727f120b7220412ac39d3cef674f3ebb19268be04df8b701da91359b",
+      "bytes": 16479,
+      "source": "jump5:gray-console/test_native_reconciliation.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_resident_sandboxes.py",
+      "sha256": "23703787abf4f7b6f824f8266077b484c437fdbfeb12c33c7869b79b8115db2f",
+      "bytes": 17103,
+      "source": "jump5:gray-console/test_resident_sandboxes.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_resource_template.py",
+      "sha256": "c49948752094174536391d9a084b4ad453489320539003eae24ec2321dceeef4",
+      "bytes": 6969,
+      "source": "jump5:gray-console/test_resource_template.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_retained_operations.py",
+      "sha256": "f5c284d5016d07cdb5e08dd5c7b3d2aa980248dfe703cbf4e3242d4a5e4edaaf",
+      "bytes": 13156,
+      "source": "jump5:gray-console/test_retained_operations.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_retention_integration.py",
+      "sha256": "5ac2ede03af55d280422750b07032b740cfb5dae8eca2e2c311bed6f0ed2c5fd",
+      "bytes": 4250,
+      "source": "jump5:gray-console/test_retention_integration.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_sandbox_fingerprint.py",
+      "sha256": "38d3d9b2956ee9e118677c5ce9f7e69143a053acec7503c139c9b070619ecf1e",
+      "bytes": 8238,
+      "source": "jump5:gray-console/test_sandbox_fingerprint.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_sandbox_operations.py",
+      "sha256": "af2c4baf7de695c30fd458f8632905cb0a25c4b9b0ec990ba64b8787cd9fd166",
+      "bytes": 9737,
+      "source": "jump5:gray-console/test_sandbox_operations.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_script_batches.py",
+      "sha256": "d5dd59cbabee8d4150e2258625a0168bbea6c74c7e2d5eeb0cac5aafaa8a07b7",
+      "bytes": 16023,
+      "source": "jump5:gray-console/test_script_batches.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_script_routes.py",
+      "sha256": "edb756a1f954cc61c59b99b8651728a0b4fca125a0a921122281969a3aa66ef8",
+      "bytes": 3331,
+      "source": "jump5:gray-console/test_script_routes.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_server.py",
+      "sha256": "d9ab267bb83a9cf0ceb48029f24e6539eee845fe2ef8ef0f644bb47fb93b7225",
+      "bytes": 7801,
+      "source": "jump5:gray-console/test_server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_template_catalog.py",
+      "sha256": "0613647df601ab5c43a6bc1aec9feebede081e7cc825a88381bda2135d20d2b6",
+      "bytes": 13445,
+      "source": "jump5:gray-console/test_template_catalog.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/test_template_routes.py",
+      "sha256": "b054c63101f11ffbf5aba898d21ab5bc645b2a123b5ad3ae6c6811f9bb00af3c",
+      "bytes": 3474,
+      "source": "jump5:gray-console/test_template_routes.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/web/app.js",
+      "sha256": "e8fc8d3b48b02f0e2ab25edb74b840a65eb943736c6c1b94802b0468d2a50797",
+      "bytes": 169013,
+      "source": "jump5:gray-console/web/app.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/web/index.html",
+      "sha256": "2d3dfe1ecd99433d54e596f1f7f138782dc4a5a73354d588b9526c0b8865dc7e",
+      "bytes": 51589,
+      "source": "jump5:gray-console/web/index.html"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/web/script-batches.js",
+      "sha256": "dd6ab49b1795e2658f10dd29a2baabeceaa5837ad5624f08f0d3f454a1d8da5d",
+      "bytes": 18327,
+      "source": "jump5:gray-console/web/script-batches.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/web/style.css",
+      "sha256": "f7296c2ee76486d5469410a58b449399e7724ded4918610aabc370e9d4772833",
+      "bytes": 39885,
+      "source": "jump5:gray-console/web/style.css"
+    },
+    {
+      "path": "deploy/ecs-platform/services/shanghai-console/app/benchmarks.py",
+      "sha256": "34a91fd1d46b93430b8178e080f6f229ea9943b241a86c7e2ab8ed484c3d2574",
+      "bytes": 13994,
+      "source": "jump5:shanghai-console/benchmarks.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/shanghai-console/app/server.py",
+      "sha256": "4332a7f7fb9a9e2ef821c34ea066911d6e18ebd553d3b16eb1d19cfe7e70b1bc",
+      "bytes": 14101,
+      "source": "jump5:shanghai-console/server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/shanghai-console/app/shanghai_provider.py",
+      "sha256": "88f45995dd7e25991f74dd41a2b43127bbd920f8d55cb8efe14b878143abcbd9",
+      "bytes": 20313,
+      "source": "jump5:shanghai-console/shanghai_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/shanghai-console/app/web/app.js",
+      "sha256": "6e007196529cc151b39355649e1fa6d01ac78f053b75c02e609bdbdaff43f776",
+      "bytes": 9560,
+      "source": "jump5:shanghai-console/web/app.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/shanghai-console/app/web/index.html",
+      "sha256": "2ff9cd90fc79039607bbbf5567adc24e9446c95837e681205c632d8418e91d5b",
+      "bytes": 5677,
+      "source": "jump5:shanghai-console/web/index.html"
+    },
+    {
+      "path": "deploy/ecs-platform/services/shanghai-console/app/web/style.css",
+      "sha256": "f031cabf00edc6e2add363de5bfe9fc750cdcdf48047219ceff39efee78ff633",
+      "bytes": 6664,
+      "source": "jump5:shanghai-console/web/style.css"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/capacity_plan.py",
+      "sha256": "d25f47a6302c68bacc58b9d31a25f09dc5fb3e421d59cb3ea7f903aab06e2805",
+      "bytes": 9545,
+      "source": "jump5:case-center/capacity_plan.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/catalog-capabilities.json",
+      "sha256": "93dbb766919661e38ec8ad5a0e84843c72cddbc842733163cbc64d4eb33ea08d",
+      "bytes": 407756,
+      "source": "jump5:case-center/catalog-capabilities.json"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/catalog.json",
+      "sha256": "8bf1af3ad559079a368c22c7622d71faf8d0c1acffd2b36d1e5423be62adc695",
+      "bytes": 471052,
+      "source": "jump5:case-center/catalog.json"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/executor.py",
+      "sha256": "2f386dc59ee50e837082cfd5f970ce351ceeeef1adb2829e9c356c6105e7542d",
+      "bytes": 62884,
+      "source": "jump5:case-center/executor.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/gray_catalog_cache.py",
+      "sha256": "4d7b9830a21af05354b95a7b675048ead8cc965753955c201fe677aebcad7def",
+      "bytes": 9721,
+      "source": "jump5:case-center/gray_catalog_cache.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/gray_pins.py",
+      "sha256": "63bb519d568004e3776258f9e81b8cead1c91ca5c1da0d170e073ada28430ed2",
+      "bytes": 3195,
+      "source": "jump5:case-center/gray_pins.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/server.py",
+      "sha256": "6948030aba4a2ba36a35d11d500b5890bbd25ebd695157bdc1ae4df68309cb6e",
+      "bytes": 20747,
+      "source": "jump5:case-center/server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/web/app.js",
+      "sha256": "1e6cd593b59a68d63df2bf948426f591a45784f0c150fc3e8f7bc74c2c5561f1",
+      "bytes": 36320,
+      "source": "jump5:case-center/web/app.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/web/index.html",
+      "sha256": "185d24149966ccc5a91f19de6cb4896179f1f6d18354b2b416c3e48f3774704c",
+      "bytes": 9432,
+      "source": "jump5:case-center/web/index.html"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/web/style.css",
+      "sha256": "fc77fbe61681a14089cd9adc4b64b454f605cb1612a0b56f239341524ed84a51",
+      "bytes": 18227,
+      "source": "jump5:case-center/web/style.css"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/cloud.py",
+      "sha256": "97ad5557c78e7000909a941e3c97179004fefd8f92e92f761bfe328211b94fe0",
+      "bytes": 34807,
+      "source": "jump5:customer-mt/cloud.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/guest/fixture/package-lock.json",
+      "sha256": "5526dadc6601e0d970989311df717010ec8ace576f8902c8a8918ad77b758f30",
+      "bytes": 108724,
+      "source": "jump5:customer-mt/guest/fixture/package-lock.json"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/guest/fixture/package.json",
+      "sha256": "cd7162bf8fc0b52c48269a70d583a75121c8a8f1d706953e304ae7062b827f6a",
+      "bytes": 277,
+      "source": "jump5:customer-mt/guest/fixture/package.json"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/guest/guest_runner.py",
+      "sha256": "820169769c80e65586f0691994e3f48b00104e50d243e8017ddda7dc1acd091f",
+      "bytes": 44494,
+      "source": "jump5:customer-mt/guest/guest_runner.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/server.py",
+      "sha256": "0bac8aa6bed4efd2a588fec569b41e8d2f9e948a7e2905379205c0394e250771",
+      "bytes": 28607,
+      "source": "jump5:customer-mt/server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/vendor/__init__.py",
+      "sha256": "961bed6d26b5437300e10cba22d6d3d4f54a1a23d1aa2a45f904f3f717fa4929",
+      "bytes": 81,
+      "source": "jump5:customer-mt/vendor/__init__.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/vendor/gray_provider.py",
+      "sha256": "a2ffcd25862313c0aefc7610439e42ac81d4091617aee5ebc5594e7c37142a24",
+      "bytes": 71854,
+      "source": "jump5:customer-mt/vendor/gray_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/vendor/gray_template_catalog.py",
+      "sha256": "cf4b2e3730e95bf501bddeafaf4eb026458de4de708b8159b74d47a3fdfd235d",
+      "bytes": 9425,
+      "source": "jump5:customer-mt/vendor/gray_template_catalog.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/vendor/shanghai_provider.py",
+      "sha256": "88f45995dd7e25991f74dd41a2b43127bbd920f8d55cb8efe14b878143abcbd9",
+      "bytes": 20313,
+      "source": "jump5:customer-mt/vendor/shanghai_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/vendor/tencent_provider.py",
+      "sha256": "df4ab5562e6930799f3cd5880adcd6439f74d476b9d738c2ced2e8ade2e1880b",
+      "bytes": 77647,
+      "source": "jump5:customer-mt/vendor/tencent_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/vendor/volc_provider.py",
+      "sha256": "c4604e2b6b1a4c95f91b6bc505cdf3ce7cf278a98d9a92d6f9ec2199d702391c",
+      "bytes": 42998,
+      "source": "jump5:customer-mt/vendor/volc_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/web/app.js",
+      "sha256": "986457f8ae3d8438531d33fe2a353bd4d133ee367224b6808d33ae7506dfa8b8",
+      "bytes": 37924,
+      "source": "jump5:customer-mt/web/app.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/web/index.html",
+      "sha256": "cdf2f36af1c90bea85ecb8bde8627ca475c696a0c9075f0f730ca99fef6c006d",
+      "bytes": 11074,
+      "source": "jump5:customer-mt/web/index.html"
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/web/style.css",
+      "sha256": "de0193a053c161aa388577ab3d1294128798a379174bd31884a94e9a7deb0f22",
+      "bytes": 19011,
+      "source": "jump5:customer-mt/web/style.css"
+    },
+    {
+      "path": "deploy/ecs-platform/services/optimization-table/app/index.html",
+      "sha256": "0f1cccfab995c54298592fff8aa1526c2306902edbbcb50d84df8eb569155125",
+      "bytes": 34938,
+      "source": "jump5:optimization-table/index.html"
+    },
+    {
+      "path": "deploy/ecs-platform/services/optimization-table/app/server.py",
+      "sha256": "8695b5bf12f4d6ec2a387fba64f181ea9bc349f1b5307441df356ee9eeb3c635",
+      "bytes": 17499,
+      "source": "jump5:optimization-table/server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/provider.py",
+      "sha256": "68177f4a77d49d16e0856fc0ef52571b45cce1d3316cfc251ec97cb7b84c7625",
+      "bytes": 79326,
+      "source": "jump5:tencent-terminal/provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/sdk_contract_check.py",
+      "sha256": "0354cba3951ed0bb4689cc8d65f3465f477468f93f8d3c1e7ae485686a05b65d",
+      "bytes": 1553,
+      "source": "jump5:tencent-terminal/sdk_contract_check.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/server.py",
+      "sha256": "37cdcf38ed820d5acf981b57369a75e6377aba68e6f1423066b0b7b81c86d436",
+      "bytes": 12768,
+      "source": "jump5:tencent-terminal/server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/sync_proxy.py",
+      "sha256": "ca324249e11fee1fd350788a11721cd89adaf9366c4ae90346b873307244c970",
+      "bytes": 2051,
+      "source": "jump5:tencent-terminal/sync_proxy.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/test_deletions.py",
+      "sha256": "20c5fff2b945d876919291d008863c2ed17cd32a844a37a82fc081af4be7f8de",
+      "bytes": 13346,
+      "source": "jump5:tencent-terminal/test_deletions.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/test_management.py",
+      "sha256": "30de45e47d832d202f1df3fc5d7b88c78de2354a8f9cce314753b4bfe2b2cd00",
+      "bytes": 8415,
+      "source": "jump5:tencent-terminal/test_management.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/test_provider.py",
+      "sha256": "faa34c32a47105a5b5c6307ed46c76cc6b21d253b14818d8c4e63cb929414ef8",
+      "bytes": 26426,
+      "source": "jump5:tencent-terminal/test_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/test_service.py",
+      "sha256": "206c6e8023b1bbd6dd0d637d275af4e41589f9f830360f6f1efed9f75e55ff0c",
+      "bytes": 12938,
+      "source": "jump5:tencent-terminal/test_service.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/test_template_deletions.py",
+      "sha256": "d04e020ea9da744c044d2fb9943bdabf4e4c58bf7f9999584a09a491d3ec5d83",
+      "bytes": 19222,
+      "source": "jump5:tencent-terminal/test_template_deletions.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/test_templates.py",
+      "sha256": "153020978100478af5cec960b1bfcbb541a3b2c4ca0833e4fb20f93fd42e2dfb",
+      "bytes": 24307,
+      "source": "jump5:tencent-terminal/test_templates.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/web/app.js",
+      "sha256": "faf63f69a166e7a3fe911377fea23a508108fde2d6d9ba784ed737bca2005008",
+      "bytes": 79893,
+      "source": "jump5:tencent-terminal/web/app.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/web/index.html",
+      "sha256": "07f95d9fa8c90c33f9dc64c9259843955f3d6dbc674ce5663291a3c63376f797",
+      "bytes": 15563,
+      "source": "jump5:tencent-terminal/web/index.html"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/web/style.css",
+      "sha256": "493a1ea0bbfdbd3e3cb79ea907705ab2cdac5e6166b27699c37ccbc9cb49eabf",
+      "bytes": 15412,
+      "source": "jump5:tencent-terminal/web/style.css"
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/web/sync.js",
+      "sha256": "2c52d5b7dd8527ef0744a0599a2f58a4b23172845f91110251137515544ab440",
+      "bytes": 20955,
+      "source": "jump5:tencent-terminal/web/sync.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/provider.py",
+      "sha256": "c4604e2b6b1a4c95f91b6bc505cdf3ce7cf278a98d9a92d6f9ec2199d702391c",
+      "bytes": 42998,
+      "source": "jump5:volc-terminal/provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/server.py",
+      "sha256": "a0b32a32d08d86ee99987e11378c64fd934cde2c0ee1b7fc9a37b384837bba30",
+      "bytes": 9941,
+      "source": "jump5:volc-terminal/server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/sync_proxy.py",
+      "sha256": "9c1ab84650da4906e8d717f18160e88601336a41d53b134337ad11e6b0c2547b",
+      "bytes": 2052,
+      "source": "jump5:volc-terminal/sync_proxy.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/test_creations.py",
+      "sha256": "0f244cc0ee0594c88c9529ff151de44f46e9207ccffc07aef8fe7b5c9eda1a3b",
+      "bytes": 25394,
+      "source": "jump5:volc-terminal/test_creations.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/test_provider.py",
+      "sha256": "e021c45f357a9326267f3b9e00e6e366203b1910392e547757f76c869170b210",
+      "bytes": 22789,
+      "source": "jump5:volc-terminal/test_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/test_service.py",
+      "sha256": "bf3d7b2f246a85be541d0b106980cce9acf122a2c5a87853370b394b4629f8b6",
+      "bytes": 11729,
+      "source": "jump5:volc-terminal/test_service.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/web/app.js",
+      "sha256": "45b069be5301a9ed9b2d53b152b65d9b8e7e2841076ea7f592c8b63c9c46da06",
+      "bytes": 48263,
+      "source": "jump5:volc-terminal/web/app.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/web/index.html",
+      "sha256": "17605d270818a53562b860aef8700947d4b82bb1eac353338763a58ce64217ce",
+      "bytes": 11699,
+      "source": "jump5:volc-terminal/web/index.html"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/web/style.css",
+      "sha256": "e96898da422a091a13c7a8b00162af9ad9f30c6ff9d7a9888588a4ef77043d04",
+      "bytes": 15036,
+      "source": "jump5:volc-terminal/web/style.css"
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/web/sync.js",
+      "sha256": "d98d32c49babac8ea67c0a86d076fec7b4ed2d760de58f4270b16fc803479ecc",
+      "bytes": 25825,
+      "source": "jump5:volc-terminal/web/sync.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/backend_reconciliation.py",
+      "sha256": "d29734cb78bfb487ad5dab48bdabe6ecf0b54fc214590fadb054d44856b01f7c",
+      "bytes": 14796,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/backend_reconciliation.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/batch_barrier.py",
+      "sha256": "1437fe72d708af0f8c3eb3e57780a8df7dcbb6b29ceae47fa34280ae30baa335",
+      "bytes": 14113,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/batch_barrier.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/benchmarks.py",
+      "sha256": "6aad0af25339c87cefe71aa4be39c4b567db04ff52e662ba0056c91c619665d0",
+      "bytes": 13847,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/benchmarks.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/gray_provider.py",
+      "sha256": "d913faeb5da6334f6ce32ca7091353a00eeb043e4a8446c6ef2084e724715347",
+      "bytes": 57952,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/gray_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_backend.py",
+      "sha256": "560f2dc610c31bbd51f8cb7908062d277b7c1175820be10da4c61c8248f668bc",
+      "bytes": 21185,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_backend.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_borrowed.py",
+      "sha256": "198993f995603aeebea67667bd9ad8c3f9645622a02cafe5b189c89d6e08d2fe",
+      "bytes": 11393,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_borrowed.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_gray_adapter.py",
+      "sha256": "19ce89d8f8b27175c3cb7a84b2525229c6d506bcfc7ad809768e4a8aea05ad75",
+      "bytes": 23868,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_gray_adapter.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_jobs.py",
+      "sha256": "6abebf09ebeafdc36a82544f6fa245bbb9aaf627a844a31c9b2c7150023551db",
+      "bytes": 52934,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_jobs.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_offline_check.py",
+      "sha256": "f3d28d99aba8b36e279e40335aab47efbe053eb39484f17e315e2c846fd06e95",
+      "bytes": 2346,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_offline_check.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_performance.py",
+      "sha256": "48ca59f81cc43ea23a7d338f856ecebd77161241f266701ae89dc719a835a32e",
+      "bytes": 29770,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_performance.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_profiling.py",
+      "sha256": "736ffa128da3ed9208ad3b0772e22e3c6001455827e269f6fccf8e222a0ee07a",
+      "bytes": 6732,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_profiling.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_progress.py",
+      "sha256": "b0f41ef6092913a1c356e9ea7cd6ce1a18a2ae37c1f201bfc74fa4295b0444fd",
+      "bytes": 19147,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_progress.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_reconciliation.py",
+      "sha256": "0918568a8e3ae0ba315afd25fd10c4caa6f9c80ca1b707e57d55f85ecca03788",
+      "bytes": 17598,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_reconciliation.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/native_worker.py",
+      "sha256": "779daa3770938d53540f43607cbda763631cf62cc05142f7345ffcd1f0102ed1",
+      "bytes": 15046,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/native_worker.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/owner_affinity_gate.py",
+      "sha256": "acfc1df2e5f3a2087824a4ddbcf58b5070e1037c0b0eb991632e37885ab2aa1a",
+      "bytes": 18073,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/owner_affinity_gate.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/probes/guest_probe.py",
+      "sha256": "478a83504fa99b6c99cd8b6a5cd40a8f4320b2e0a9aa2934bd41bb72d8ced3eb",
+      "bytes": 23087,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/probes/guest_probe.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/resident_sandboxes.py",
+      "sha256": "8612a5ebc7df3aa3c02062c49f1eb33c9e73f3053cdfbf97701c26d180497af0",
+      "bytes": 7294,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/resident_sandboxes.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/sandbox_fingerprint.py",
+      "sha256": "6713cae99fa78214d1e737b9a45ae9fe401a7e6440696b8d2d2f8a2c522f07a4",
+      "bytes": 7701,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/sandbox_fingerprint.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/sandbox_operations.py",
+      "sha256": "8e203999c1350729994801b194af74f92d8b0bd5285e2c1dd6862ae0af64e157",
+      "bytes": 11528,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/sandbox_operations.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/server.py",
+      "sha256": "df3f72e6f84df95af1590fb3dbf2e55b6c096a7fadaeb550e71000573ac1e77b",
+      "bytes": 42162,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/slot_config.py",
+      "sha256": "164152175cbd95056ab91ffa2e9b52b63da4284c01a303c54ad22be4e3f9616d",
+      "bytes": 885,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/slot_config.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/template_catalog.py",
+      "sha256": "39e32fd7f2506a5d421d45cb4098723c943aa8148b45c0fe16e8f703720357ce",
+      "bytes": 9827,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/template_catalog.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_backend_reconciliation.py",
+      "sha256": "f60c47497a992216f131824416e3b1f06299d373efb8d3fc0e15f32c943b1c0b",
+      "bytes": 8448,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_backend_reconciliation.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_batch_barrier.py",
+      "sha256": "0fd46abc38d1a35ef519ddebed441763022fd2286ea1f9f1c9d46b4c5e0df816",
+      "bytes": 12695,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_batch_barrier.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_benchmarks.py",
+      "sha256": "7972d24cc35638e0f2f5cbe9cc4ce1138a7caa874ed2cb9c2f63b91a3872c6bf",
+      "bytes": 12072,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_benchmarks.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_engine_reuse.py",
+      "sha256": "cb6b677cbf8711793e4d55ff444c1daaa3b1d9d03976c5490addc76e2cc3b21c",
+      "bytes": 13473,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_engine_reuse.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_gray_provider.py",
+      "sha256": "06f554c06b9a506d47bc345f440c00615995ac4e329fd52233f26750b6782bc8",
+      "bytes": 17041,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_gray_provider.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_native_backend.py",
+      "sha256": "8ab5c4c59ad37a391817bbc5cd5002eae6807e7f7562c311744a4487879be231",
+      "bytes": 14950,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_native_backend.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_native_borrowed.py",
+      "sha256": "98196cb1ac623f33af6ebcade2235ee1c610833a3ece403a7da0e6a90f001887",
+      "bytes": 11340,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_native_borrowed.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_native_jobs.py",
+      "sha256": "384460906ac9c1e533f68ff8e09902d4c731d42b2ca2113119ac48d1b4863aab",
+      "bytes": 17931,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_native_jobs.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_native_profiling.py",
+      "sha256": "93bde35ffc88c46c248c35a2fe0fea9462545c79b1062576d3163dfc52017c46",
+      "bytes": 20630,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_native_profiling.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_native_slots.py",
+      "sha256": "6418141be38d5fa1184d2569b5454126c02ad86b3e6200e64955a52f2d2fc046",
+      "bytes": 5758,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_native_slots.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_native_worker.py",
+      "sha256": "2775641a3839269ebaf3c8bde1d08da43137dd666588d6a7626ab75b1c455ab1",
+      "bytes": 14392,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_native_worker.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_resident_sandboxes.py",
+      "sha256": "23703787abf4f7b6f824f8266077b484c437fdbfeb12c33c7869b79b8115db2f",
+      "bytes": 17103,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_resident_sandboxes.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_resource_template.py",
+      "sha256": "c49948752094174536391d9a084b4ad453489320539003eae24ec2321dceeef4",
+      "bytes": 6969,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_resource_template.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_sandbox_fingerprint.py",
+      "sha256": "38d3d9b2956ee9e118677c5ce9f7e69143a053acec7503c139c9b070619ecf1e",
+      "bytes": 8238,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_sandbox_fingerprint.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_sandbox_operations.py",
+      "sha256": "056d5b033f17eb1ba8b58b51de3643feedbf4be63febfa6b876dd1fb35a0695e",
+      "bytes": 9689,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_sandbox_operations.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_selected_templates.py",
+      "sha256": "5d60f142baa9e11b015605ea06e9ced2575662738ef679eadac7f5a82867a3a9",
+      "bytes": 11222,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_selected_templates.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_server.py",
+      "sha256": "2615c2e593494d0fd49015bb093950e46877630c837698867faff49012787f03",
+      "bytes": 6698,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_server.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_template_catalog.py",
+      "sha256": "0613647df601ab5c43a6bc1aec9feebede081e7cc825a88381bda2135d20d2b6",
+      "bytes": 13445,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_template_catalog.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/test_template_routes.py",
+      "sha256": "b054c63101f11ffbf5aba898d21ab5bc645b2a123b5ad3ae6c6811f9bb00af3c",
+      "bytes": 3474,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/test_template_routes.py"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/web/app.js",
+      "sha256": "c153f1b4da0eb7bff13c70997830eefbb9b9b7dcca581742b669a4df1b7b3bda",
+      "bytes": 107349,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/web/app.js"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/web/index.html",
+      "sha256": "be4badc625339bd3f8c06c36a691d0fe9a8c2f308b5fcdc9ef48c9b6e122332f",
+      "bytes": 20128,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/web/index.html"
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/web/style.css",
+      "sha256": "d49d6769f4ff0fe3d8f8ec3d8210e489cd63344cb7da47da3310cc5a2edcdf82",
+      "bytes": 29103,
+      "source": "jump5:native-concurrent-scripts-20261119-r1-app/web/style.css"
+    }
+  ],
+  "excluded_sensitive": [],
+  "excluded_reports": [
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-001.html",
+      "sha256": "c6756a39314bc98e6d24a44afb9eedf252b812cae9914058982d59655b9f7d90",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-003.html",
+      "sha256": "85385850ad22ab80518ab28767a4cc922aceedb8010319a734731b6c695641f2",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-009.html",
+      "sha256": "4d3f4d3e5c59a627d5206408d92be1e4ac37165d6219e469852f53fcfef734ee",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-010.html",
+      "sha256": "1020ab107ec8914a119f9783d95814c3e55b7a1cde6525c56410713c5e96d97f",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-011.html",
+      "sha256": "843727b4aede9d1f71053b95036967cff44c5fed3f77be4a4f1fd5d555665de7",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-012.html",
+      "sha256": "b28f1eb9cb00fe52437d9afe951e3accb74cb032d661d056bb6cee92e1c05062",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-013.html",
+      "sha256": "fd77fd33c91dab1f9230920d04e03bc6563c74b8ec9a015c58a0bbf15d7c714d",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-016.html",
+      "sha256": "7a68a180e74b36965c9a2bd611ea247a109e7c12244a177963629aa61f4e0e9a",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-023.html",
+      "sha256": "79140af0c385eb5b757f745e285f4086dd87f3614cb8c1eafd9c3aed5707d3ba",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-024.html",
+      "sha256": "bcc7b4d3cd250037ad41f75c5d88a3fb4096b87da3296799fcd2d3f409e23fbf",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-025.html",
+      "sha256": "c2b3aac655d4b614480f53d7e16e3da813615001240d6e34e7d1b7d3dd17537c",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-026.html",
+      "sha256": "8a7f9b084e937c4ef7491fc43c7a0b990e1dd0d6aef44a139febe5e2f54c99ae",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-027.html",
+      "sha256": "3c20f0091bb3101438ca94c5d19feea635f5e872944483e78652d3c1ac30ee99",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-029.html",
+      "sha256": "d0671f1556be8d9735014bb0501bc157006ecfd404704f63ca13b0225eeaecf8",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/CASE-030.html",
+      "sha256": "43a2f51887058540bd1dadbd4c80945a3011c0079756afea5ee39dd1b2204da7",
+      "reason": "historical report or dashboard asset retained outside Git"
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/reports/report.css",
+      "sha256": "a000a4681cc7a2b32e646d9bf5fa14e638692cf345688392e7b49d9784e9f050",
+      "reason": "historical report or dashboard asset retained outside Git"
+    }
+  ],
+  "python_static_parse": 119,
+  "javascript_syntax": [
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/web/app.js",
+      "rc": 0
+    },
+    {
+      "path": "deploy/ecs-platform/services/gray-console/app/web/script-batches.js",
+      "rc": 0
+    },
+    {
+      "path": "deploy/ecs-platform/services/shanghai-console/app/web/app.js",
+      "rc": 0
+    },
+    {
+      "path": "deploy/ecs-platform/services/case-center/app/web/app.js",
+      "rc": 0
+    },
+    {
+      "path": "deploy/ecs-platform/services/customer-mt/app/web/app.js",
+      "rc": 0
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/web/app.js",
+      "rc": 0
+    },
+    {
+      "path": "deploy/ecs-platform/services/tencent-terminal/app/web/sync.js",
+      "rc": 0
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/web/app.js",
+      "rc": 0
+    },
+    {
+      "path": "deploy/ecs-platform/services/volc-terminal/app/web/sync.js",
+      "rc": 0
+    },
+    {
+      "path": "deploy/ecs-platform/services/native-backend/app/web/app.js",
+      "rc": 0
+    }
+  ],
+  "live_service_programs": {
+    "aries-profiling-archive": {
+      "ActiveState": "active",
+      "WorkingDirectory": "",
+      "program_paths": [
+        "/opt/aries-agent-bench/bin/aries-archive"
+      ]
+    },
+    "aries-main-gateway": {
+      "ActiveState": "active",
+      "WorkingDirectory": "",
+      "program_paths": [
+        "/opt/aries-main-gateway/bin/caddy"
+      ]
+    },
+    "aries-gray-console": {
+      "ActiveState": "active",
+      "WorkingDirectory": "/opt/aries-gray-console/app",
+      "program_paths": [
+        "/opt/aries-artifacts/agentsphere-compatibility-1/venv/bin/python",
+        "/opt/aries-gray-console/app/server.py"
+      ]
+    },
+    "aries-shanghai-console": {
+      "ActiveState": "active",
+      "WorkingDirectory": "/opt/aries-shanghai-console/app",
+      "program_paths": [
+        "/opt/aries-artifacts/agentsphere-compatibility-1/venv/bin/python",
+        "/opt/aries-shanghai-console/app/server.py"
+      ]
+    },
+    "aries-case-center": {
+      "ActiveState": "active",
+      "WorkingDirectory": "/data/aries/case-center/app",
+      "program_paths": [
+        "/data/aries/case-center/app/server.py",
+        "/opt/aries-artifacts/agentsphere-compatibility-1/venv/bin/python"
+      ]
+    },
+    "aries-customer-mt": {
+      "ActiveState": "active",
+      "WorkingDirectory": "/data/aries/customer-mt/app",
+      "program_paths": [
+        "/data/aries/customer-mt/app/server.py",
+        "/data/aries/customer-mt/venv/bin/python"
+      ]
+    },
+    "aries-optimization-table": {
+      "ActiveState": "active",
+      "WorkingDirectory": "/opt/aries-optimization-table/app",
+      "program_paths": [
+        "/opt/aries-optimization-table/app/server.py",
+        "/usr/bin/python3"
+      ]
+    },
+    "aries-tencent-terminal": {
+      "ActiveState": "active",
+      "WorkingDirectory": "",
+      "program_paths": [
+        "/usr/bin/docker"
+      ]
+    },
+    "aries-volc-terminal": {
+      "ActiveState": "active",
+      "WorkingDirectory": "",
+      "program_paths": [
+        "/usr/bin/docker"
+      ]
+    },
+    "aries-template-sync": {
+      "ActiveState": "active",
+      "WorkingDirectory": "",
+      "program_paths": [
+        "/opt/aries-template-sync/app/sync_worker.py",
+        "/usr/bin/python3"
+      ]
+    },
+    "aries-volc-template-sync": {
+      "ActiveState": "active",
+      "WorkingDirectory": "/opt/aries-volc-template-sync/app",
+      "program_paths": [
+        "/data/aries/volc-template-sync/venv/bin/python",
+        "/opt/aries-volc-template-sync/app/sync_worker.py"
+      ]
+    }
+  },
+  "scope": "source snapshot; private config, runtime state, SDK environments and historical artifacts external"
+}

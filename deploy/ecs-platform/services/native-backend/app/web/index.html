@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><meta name="theme-color" content="#113d35">
+  <title>ARIES · 灰度实验台</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <aside class="sidebar">
+    <a href="#benchmarks" class="brand"><span class="brand-mark">A</span><span>ARIES<small>SANDBOX LAB</small></span></a>
+    <div class="nav-label">实验工作台</div>
+    <nav aria-label="主导航">
+      <a href="#benchmarks" data-view="benchmarks" class="nav-item active"><span aria-hidden="true">▥</span>基础性能测试</a>
+      <a href="#sandboxes" data-view="sandboxes" class="nav-item"><span aria-hidden="true">▧</span>沙箱管理<span id="sandbox-count" class="nav-count">—</span></a>
+      <a href="#volc" data-view="volc" class="nav-item"><span aria-hidden="true">▧</span>火山沙箱</a>
+      <a href="#tencent" data-view="tencent" class="nav-item"><span aria-hidden="true">▤</span>腾讯沙箱</a>
+      <a href="#tasks" data-view="tasks" class="nav-item"><span aria-hidden="true">⌘</span>Harness 任务</a>
+      <a href="#history" data-view="history" class="nav-item"><span aria-hidden="true">◷</span>运行记录<span id="job-count" class="nav-count">—</span></a>
+      <a href="#optimization" data-view="optimization" class="nav-item"><span aria-hidden="true">▤</span>优化记录</a>
+      <a href="/archives" class="nav-item"><span aria-hidden="true">⇩</span>Profiling 归档</a>
+    </nav>
+    <div class="sidebar-bottom"><span class="badge gray">● GRAY ONLY</span><p>华为云 AgentSphere<br>固定灰度环境 · 跳板机 1</p><small>服务端校验环境与架构</small></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div>控制台 <span class="slash">/</span> <strong id="page-name">基础性能测试</strong></div><div class="topbar-actions"><span id="connection" class="connection">正在连接…</span><button class="button small ghost" id="refresh" type="button">刷新</button></div></header>
+    <main id="main">
+      <div id="error" class="alert error" role="alert" hidden></div><div id="notice" class="alert info" role="status" hidden></div>
+      <div id="environment-bar" class="environment-bar"><div><span id="environment-badge" class="badge gray">固定灰度入口</span><code id="endpoint">agentsandbox-gray.cn-southwest-2.myhuaweicloud.com</code></div><label class="arch-control">目标沙箱架构<select id="architecture" aria-label="目标沙箱架构"><option value="x86">x86 · 64 位</option><option value="arm">ARM · 64 位</option></select></label></div>
+
+      <section id="view-benchmarks" class="view">
+        <div class="page-heading"><div><div class="eyebrow">RESOURCE BENCHMARKS</div><h1>测量沙箱的基础能力</h1><p>选择 CPU、内存、磁盘 IO 和文件系统测试。每次运行保留参数、原始输出与清理结果。</p></div><span class="badge neutral">真实执行 · 无大模型调用</span></div>
+        <div class="stats"><div><span>当前运行</span><strong id="stat-active">—</strong><small id="stat-active-sub">等待同步</small></div><div><span>可选测试</span><strong id="stat-cases">—</strong><small>查看每项工具与测试方法</small></div><div><span>已完成</span><strong id="stat-completed">—</strong><small>包含可下载的执行证据</small></div><div><span>沙箱</span><strong id="stat-sandboxes">—</strong><small>灰度环境中的实例</small></div></div>
+        <form id="benchmark-form">
+          <div class="section-heading"><div><h2>01 <span>选择测试项目</span></h2><p>每项串行执行，结果明确区分带宽、IOPS 和耗时。</p></div><div class="button-group"><button class="button small ghost" type="button" id="select-all">全部选择</button><button class="button small ghost" type="button" id="select-none">清空</button></div></div>
+          <div id="catalog" class="catalog table-wrap"><div class="empty">正在读取服务端测试目录…</div></div>
+          <section class="panel parameters"><div class="section-heading"><h2>02 <span>配置测试参数</span></h2><span class="muted" id="selection-count">尚未选择</span></div>
+            <div class="benchmark-target"><label class="field">执行沙箱<select id="sandbox-mode"><option value="temporary">新建临时沙箱 · 测试后删除</option><option value="existing" disabled>选择已有沙箱 · 测试后保留</option></select></label><label class="field" id="benchmark-sandbox-field" hidden>选择已有交互沙箱<select id="benchmark-sandbox"><option value="">请先选择沙箱</option></select><small>仅列出本控制台创建的同架构交互沙箱。</small></label><div id="benchmark-template-field" class="benchmark-template-picker"><label class="field" for="benchmark-template">临时沙箱模板 / Build<select id="benchmark-template" aria-describedby="benchmark-template-note benchmark-template-detail" disabled><option value="">使用当前架构的基础性能默认模板</option></select></label><button class="button small secondary" id="refresh-benchmark-templates" type="button">刷新模板</button></div><div id="benchmark-template-context" class="benchmark-template-context"><p id="benchmark-template-note" class="muted" role="status">正在读取灰度模板…</p><div id="benchmark-template-detail" class="sandbox-template-detail"></div></div><div id="benchmark-target-note" class="target-note">选择模板后直接启动，系统创建该版本的临时沙箱、执行测试并清理；新建实例不等于已验证冷缓存。</div></div>
+            <div class="form-grid parameters-grid">
+              <label class="field">IO 文件大小<select id="size-mib"><option value="128">128 MiB</option><option value="256">256 MiB</option><option value="512" selected>512 MiB</option></select><small>工作集大小；实际读写量见结果。</small></label>
+              <label class="field">IO 队列深度<select id="queue-depth"><option value="1">QD 1</option><option value="4">QD 4</option><option value="16">QD 16</option></select><small>以引擎实际达到的深度为准。</small></label>
+              <label class="field">每项时长上限<select id="duration-seconds"><option value="3">3 秒</option><option value="5">5 秒</option><option value="10" selected>10 秒</option></select><small>短测；部分项目按固定工作量。</small></label>
+              <label class="field">STREAM 单数组大小<select id="stream-array-mib"><option value="32">32 MiB</option><option value="64">64 MiB</option><option value="128">128 MiB</option><option value="256">256 MiB</option><option value="512" selected>512 MiB</option></select><small>三个数组；总占用约为此值的 3 倍。</small></label>
+              <label class="field">文件系统文件数<select id="file-count"><option value="100">100 个</option><option value="1000" selected>1,000 个</option><option value="5000">5,000 个</option></select><small>覆盖创建、读取、元数据与删除。</small></label>
+            </div>
+            <div class="launch-footer"><p id="benchmark-hint">先选择测试项目。启动后会创建临时沙箱，结束后自动清理。</p><button type="submit" id="start-benchmark" class="button primary" disabled>▶ 启动基础性能测试</button></div>
+          </section>
+        </form>
+        <section class="panel current-panel"><div class="section-heading"><div><h2>当前运行</h2><p>每 3 秒同步状态；具体进度以实际日志为准。</p></div><span id="current-badge" class="badge neutral">待命</span></div><div id="current-job" class="empty">尚无正在执行的任务。选择测试后即可开始。</div></section>
+      </section>
+
+      <section id="view-sandboxes" class="view" hidden>
+        <div class="page-heading"><div><div class="eyebrow">GRAY SANDBOXES</div><h1>沙箱 Dashboard</h1><p>查看灰度沙箱，创建独立实验实例，连接持久 Shell 并执行命令。</p></div><button id="refresh-sandboxes" type="button" class="button secondary">刷新实例</button></div>
+        <section class="panel"><form id="sandbox-form" class="sandbox-create"><div class="sandbox-create-heading"><h2>从模板创建实验沙箱</h2><p>① 选架构与模板版本 → ② 创建沙箱 → ③ 点击该实例的「基础测试」或「Harness 任务」。</p></div><label class="field">沙箱用途<select id="sandbox-profile"><option value="resources">基础性能专用</option><option value="harness">Harness / Office 通用</option></select></label><div class="sandbox-template-picker"><label class="field" for="sandbox-template">灰度模板 / Build<select id="sandbox-template" aria-describedby="sandbox-template-note sandbox-template-detail"><option value="">使用当前架构与用途的默认模板</option></select></label><button class="button small secondary" id="refresh-sandbox-templates" type="button">刷新模板</button></div><div class="sandbox-template-context"><p id="sandbox-template-note" class="muted" role="status">正在读取灰度模板…</p><div id="sandbox-template-detail" class="sandbox-template-detail"></div><p class="template-scope-note">这里的模板选择仅用于本页新建实例，不会修改已有沙箱。基础性能测试页也可独立选模板，直接创建临时沙箱并运行；Harness 临时任务仍使用默认模板。</p></div><label class="field">常驻计划<select id="sandbox-keepalive"><option value="0">普通实例 · 不续期</option><option value="1" disabled>持续续期 1 小时</option><option value="4" disabled>持续续期 4 小时</option><option value="8" disabled>持续续期 8 小时</option></select></label><label class="field">单次有效期<select id="sandbox-ttl"><option value="600">10 分钟</option><option value="1800" selected>30 分钟</option><option value="3600">60 分钟</option></select></label><button id="create-sandbox" type="submit" class="button primary" disabled>＋ 创建沙箱</button></form><p class="resident-note">常驻通过控制台持续续期实现，有明确的保留截止时间；不保证平台永不回收。控制台停机或续期失败时，以平台实际到期时间为准。停止续期不会立刻删除沙箱。</p><div id="sandbox-create-status" class="sandbox-create-progress" role="status" hidden></div><div id="sandbox-list-status" class="sandbox-list-status" role="status">等待同步实例列表</div><div id="sandbox-list" class="table-wrap"><div class="empty">正在读取灰度实例…</div></div></section>
+        <section class="terminal-panel" aria-labelledby="terminal-heading"><div class="terminal-toolbar"><div><span class="terminal-dot"></span><h2 id="terminal-heading">交互终端</h2><code id="terminal-sandbox">未连接</code></div><div class="button-group"><button id="terminal-interrupt" type="button" class="terminal-button" disabled>Ctrl+C</button><button id="terminal-clear" type="button" class="terminal-button">清屏</button><button id="terminal-close" type="button" class="terminal-button" disabled>断开</button></div></div><pre id="terminal-output" tabindex="0" aria-label="终端输出">从上方实例列表选择「连接终端」。
+这是持久 Shell：cd、环境变量等状态会在本次连接中保留。
+</pre><form id="terminal-form"><span aria-hidden="true">❯</span><input type="text" id="terminal-command" aria-label="沙箱命令" placeholder="连接后输入命令，按 Enter 执行" autocomplete="off" autocapitalize="off" spellcheck="false" disabled><button id="terminal-send" type="submit" class="terminal-button" disabled>执行 ↵</button></form><div class="terminal-footer"><span id="terminal-state">未连接</span><span>行命令终端 · ↑ ↓ 历史命令 · 长任务可用 Ctrl+C 中断</span></div></section>
+      </section>
+
+      <section id="view-tasks" class="view" hidden>
+        <div class="page-heading"><div><div class="eyebrow">HARNESS WORKLOADS</div><h1>从任务到可重复的实验</h1><p>使用固定 Tape 回放 PPT 工作负载，或用自定义提示词创建任务。</p></div><span class="badge gray">同样仅使用灰度沙箱</span></div>
+        <section class="panel"><div class="section-heading"><h2>任务执行沙箱</h2><span class="muted">适用于固定 PPT、自定义任务与录制回放</span></div><div class="benchmark-target harness-target"><label class="field">执行方式<select id="harness-sandbox-mode"><option value="temporary">新建临时沙箱 · 任务后删除</option><option value="existing" disabled>选择已有沙箱 · 任务后保留</option></select></label><label class="field" id="harness-sandbox-field" hidden>选择 Harness / Office 通用沙箱<select id="harness-sandbox"><option value="">请先选择沙箱</option></select></label><div id="harness-target-note" class="target-note">任务沙箱由 Harness 创建和清理；评分沙箱独立创建和清理。</div></div></section>
+        <section class="panel"><div class="section-heading"><h2>固定回放用例</h2><span class="badge neutral">ZERO 回放 · 无真实模型</span></div><div class="profiling-settings" aria-labelledby="profiling-heading"><div class="section-heading"><div><h2 id="profiling-heading">Profiling 采集</h2><p>仅适用于下次启动的固定五页 PPT 回放；不会修改正在运行的任务。</p></div></div><label class="custom-ack profiling-toggle"><input type="checkbox" id="profiling-enabled" aria-controls="profiling-tools"><span>开启 Profiling，任务结束后下载采集产物</span></label><fieldset id="profiling-tools" class="profiling-tools" disabled><legend>选择采集工具</legend><label class="custom-ack"><input type="checkbox" value="perf" checked><span><strong>perf</strong> · CPU 调用栈</span></label><label class="custom-ack"><input type="checkbox" value="vmstat" checked><span><strong>vmstat</strong> · CPU / 内存概况</span></label><label class="custom-ack"><input type="checkbox" value="iostat" checked><span><strong>iostat</strong> · 磁盘 IO</span></label><label class="custom-ack"><input type="checkbox" value="mpstat" checked><span><strong>mpstat</strong> · 各 CPU 使用情况</span></label><label class="custom-ack"><input type="checkbox" value="sar" checked><span><strong>sar</strong> · 系统资源变化</span></label><label class="custom-ack"><input type="checkbox" value="pidstat" checked><span><strong>pidstat</strong> · 进程资源使用</span></label></fieldset><p id="profiling-note" class="muted" role="status">默认关闭。开启后会增加采样开销；任务详情会显示实际采集状态和下载入口。</p></div><div class="table-wrap"><table class="harness-table"><thead><tr><th scope="col">用例</th><th scope="col">测试方法</th><th scope="col">执行方式</th><th scope="col">操作</th></tr></thead><tbody><tr><td><strong>5 页 PPT · 固定轨迹回放</strong></td><td>复用同一份模型 Tape，真实执行沙箱工具操作。<p id="replay-note" class="muted">正在读取回放能力…</p></td><td>采用上方所选任务沙箱；评分沙箱独立创建并清理。</td><td><button id="start-replay" type="button" class="button primary" disabled>▶ 开始 PPT 回放</button></td></tr></tbody></table></div></section>
+        <div class="task-layout"><section class="panel"><div class="section-heading"><h2>自定义任务</h2><span class="badge warning">真实模型 · 录制</span></div><form id="custom-form"><label class="field">任务名称<input id="task-name" type="text" maxlength="120" placeholder="例如：生成 5 页技术分析 PPT"></label><label class="field">任务提示词<textarea id="task-prompt" rows="12" placeholder="描述要完成的工作、输出文件和检查要求。" maxlength="32000"></textarea></label><div class="prompt-footer"><span>点击下方模板可填入并修改</span><span id="prompt-count">0 字</span></div><p id="custom-note" class="muted">正在读取自定义任务能力…</p><div class="launch-footer"><p>自定义任务会使用真实模型；结果与产物单独归档。</p><button id="start-custom" class="button primary" type="submit" disabled>启动自定义任务</button></div></form></section><aside><div class="section-heading"><h2>已有用例模板</h2><span id="template-count" class="muted"></span></div><div id="prompt-templates" class="prompt-templates"><div class="empty">正在读取模板…</div></div></aside></div>
+      </section>
+
+      <section id="view-history" class="view" hidden>
+        <div class="page-heading"><div><div class="eyebrow">EXPERIMENT HISTORY</div><h1>运行记录与结果</h1><p>保留每次运行的架构、参数和原始结果。勾选多个运行可横向比较。</p></div><button id="compare-jobs" class="button secondary" type="button" disabled>比较已选运行</button></div>
+        <section class="panel"><div class="history-toolbar"><label class="field search-label">搜索运行<input id="job-search" type="search" placeholder="运行 ID、任务名称或架构"></label><span id="history-count" class="muted">等待同步</span></div><div id="jobs-list" class="table-wrap"><div class="empty">暂无运行记录。</div></div></section>
+        <section id="comparison-panel" class="panel" hidden><div class="section-heading"><div><h2>横向比较</h2><p>仅对齐测试名称与单位；比较前请核对每轮参数。缺失项保留为「—」。</p></div><button id="close-comparison" class="button small ghost" type="button">收起</button></div><div id="comparison-content" class="table-wrap"></div></section>
+      </section>
+      <section id="view-volc" class="view" hidden><div class="optimization-frame-wrap"><iframe id="volc-frame" title="火山沙箱终端" referrerpolicy="no-referrer" allow="clipboard-write"></iframe></div></section>
+      <section id="view-tencent" class="view" hidden><div class="optimization-frame-wrap"><iframe id="tencent-frame" title="腾讯沙箱终端" referrerpolicy="no-referrer" allow="clipboard-write"></iframe></div></section>
+      <section id="view-optimization" class="view" hidden>
+        <div class="page-heading optimization-heading"><div><div class="eyebrow">SHARED OPTIMIZATION NOTES</div><h1>沙箱性能优化记录</h1><p>与同事共同维护优化方法、衡量指标和 ARM / x86 效果。修改自动保存，切换菜单可保留当前编辑。</p></div><a id="optimization-open" class="button secondary" target="_blank" rel="noopener noreferrer" hidden>独立打开 ↗</a></div>
+        <div id="optimization-status" class="optimization-status" role="status" aria-live="polite">正在准备共享表格…</div>
+        <div class="optimization-frame-wrap"><iframe id="optimization-frame" data-src="/optimization/#token=zws6fRCpP0gW7Sbkkx2eWVe06Hz70yzhDKX6CsEieWM" title="沙箱性能优化共享表格" referrerpolicy="no-referrer" allow="clipboard-write"></iframe></div>
+      </section>
+      <footer>ARIES · 灰度性能实验台 <span>时间统一按北京时间显示</span></footer>
+    </main>
+  </div>
+  <dialog id="job-dialog" aria-labelledby="job-title"><div class="dialog-head"><div><div class="eyebrow">RUN DETAILS</div><h2 id="job-title">运行详情</h2></div><button id="close-job" class="button ghost small" type="button" aria-label="关闭运行详情">✕</button></div><div id="job-detail"></div><div class="dialog-footer"><span id="detail-sync" class="muted">状态自动同步</span><div class="button-group"><button id="copy-result" class="button secondary" type="button" title="复制当前显示的结果文字；无法复制时下载 TXT" hidden>复制结果</button><button id="cancel-job" class="button danger" type="button" hidden>取消运行</button><a id="download-report" class="button primary" href="#" download hidden>下载结果 JSON ↓</a></div></div></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

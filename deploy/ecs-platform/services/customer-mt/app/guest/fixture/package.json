@@ -1,0 +1,16 @@
+{
+  "name": "mt-npm-001-private",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "express": "*",
+    "lodash": "*",
+    "typescript": "*",
+    "commander": "*",
+    "dayjs": "*",
+    "axios": "*",
+    "eslint": "*",
+    "prettier": "*",
+    "vite": "*"
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
+<title>火山引擎 · 沙箱终端 · New Console</title><link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script><script src="./sync.js" defer></script>
+</head>
+<body><main>
+<header class="page-heading"><div><p class="eyebrow"><span class="console-edition">NEW CONSOLE</span>VOLCENGINE SANDBOX TERMINAL</p><h1>火山沙箱终端</h1><p class="subtitle">选择模板创建沙箱，连接持久 Shell，在同一会话中执行命令。</p></div><span class="provider-badge">火山环境 · 非华为</span></header>
+<section class="environment" aria-label="连接环境"><div><span id="health-indicator" class="health-dot"></span><strong id="health-state">正在检查服务…</strong></div><code id="endpoint">正在读取火山入口</code><button id="refresh-health" class="button small" type="button">检查连接</button></section>
+<div id="global-error" class="alert error" role="alert" hidden></div>
+<section class="panel" aria-labelledby="create-heading">
+<div class="section-heading"><div><h2 id="create-heading">按模板创建沙箱</h2><p>使用模板中的 CPU、内存、镜像及网络配置，不覆盖模板规格。</p></div><button id="refresh-templates" class="button" type="button">刷新模板</button></div>
+<p id="template-status" class="note" role="status">正在读取火山模板…</p>
+<form id="create-form" class="create-form">
+<label class="field" for="template-select">火山模板<select id="template-select" required disabled><option value="">请选择模板</option></select></label>
+<label class="field ttl-field" for="create-ttl">存活时间（秒）<input id="create-ttl" type="number" min="300" max="3600" step="1" value="1800" required><span class="field-hint">300–3600 秒，默认 30 分钟</span></label>
+<button id="create-sandbox" class="button primary" type="submit" disabled>创建沙箱</button>
+</form>
+<dl id="template-details" class="template-details" hidden><div><dt>模板名称</dt><dd id="template-name"></dd></div><div><dt>模板 ID</dt><dd id="template-id"></dd></div><div><dt>模板目录 Build ID</dt><dd id="template-build"></dd></div><div><dt>状态 / 类型</dt><dd id="template-state"></dd></div><div><dt>模板规格</dt><dd id="template-resources"></dd></div><div><dt>网络</dt><dd id="template-network"></dd></div><div><dt>终端能力</dt><dd id="template-terminal"></dd></div></dl>
+<div id="creation-result" class="creation-result" hidden><strong id="creation-state" role="status" aria-live="polite"></strong><p id="creation-reason"></p><p class="note">创建请求 ID：<code id="creation-request-id"></code></p><p id="creation-build" class="note" hidden></p><div id="created-sandbox" hidden><label class="field" for="created-sandbox-id">新沙箱 ID<input id="created-sandbox-id" type="text" readonly></label><div class="creation-actions"><button id="copy-created-id" class="button small" type="button">复制 ID</button><button id="select-created-id" class="button small" type="button">选为连接目标</button></div></div><p id="creation-terminal-note" class="note"></p><div class="creation-actions"><button id="check-creation" class="button small" type="button">查询创建状态</button><button id="new-creation" class="button small" type="button" hidden>新建另一个沙箱</button></div></div>
+<p class="note">每次主动创建使用独立请求 ID，原请求不会自动重发。结果待确认时可继续查询，也可选模板创建新沙箱；旧记录保留，刷新不锁住新创建。到期后由火山平台回收。</p>
+<details id="creation-history" open><summary>创建记录</summary><p class="note">记录保存在当前浏览器，刷新后保留。查询只读取原请求状态，不创建、删除或清理沙箱。原始记录保留归档时的状态与沙箱 ID。</p><div class="table-wrap"><table><thead><tr><th>模板 / 创建请求</th><th>状态 / 原因</th><th>沙箱 ID</th><th>时间</th><th>操作</th></tr></thead><tbody id="creation-history-rows"></tbody></table><p id="creation-history-empty" class="empty">暂无创建记录</p></div></details>
+</section>
+<section class="panel" aria-labelledby="sync-heading"><div class="section-heading"><div><h2 id="sync-heading">华为灰度 → 火山：模板与镜像同步</h2><p>固定华为灰度源版本与镜像摘要，核验后导入镜像并新建火山模板。</p></div><button id="sync-open" class="button" aria-expanded="false" type="button">展开同步</button></div>
+<div id="sync-body" hidden>
+<p class="note">按预览核验镜像内容、构建配方和 CPU / 内存请求；平台内核、VMM、绑核、NUMA 和宿主缓存仍由各平台决定。同步成功后仍需启动沙箱，核对依赖版本和实际资源，才能比较 benchmark。</p>
+<div id="sync-error" class="alert error" role="alert" hidden></div><p id="sync-status" class="note" role="status">从华为灰度环境读取源模板。</p>
+<div class="create-form sync-source-form"><label class="field" for="sync-source">源模板与 Build<select id="sync-source"><option value="">选择华为灰度模板和 Build</option></select></label><button id="sync-refresh" class="button" type="button">刷新源模板</button><button id="sync-preview" class="button" type="button" disabled>检查并预览</button></div>
+<div id="sync-plan" hidden><dl class="template-details"><div><dt>源模板 / Build</dt><dd id="sync-plan-source"></dd></div><div><dt>源镜像</dt><dd id="sync-plan-image"></dd></div><div><dt>选定架构镜像 digest</dt><dd id="sync-plan-digest"></dd></div><div><dt>镜像平台 / 源架构</dt><dd id="sync-plan-architecture"></dd></div><div><dt>目标接入方式</dt><dd id="sync-plan-mode"></dd></div><div><dt>目标镜像引用</dt><dd id="sync-plan-target"></dd></div><div><dt>CPU / 内存请求</dt><dd id="sync-plan-resources"></dd></div><div><dt>构建步骤 / 就绪命令核验</dt><dd id="sync-plan-steps"></dd></div></dl><p id="sync-plan-reasons" class="note"></p><p id="sync-plan-warnings" class="note"></p><button id="sync-start" class="button primary" type="button" aria-describedby="sync-start-hint" disabled>同步镜像并新建火山模板</button></div>
+<p id="sync-start-hint" class="note" role="status" aria-live="polite">请先选择源模板，并检查预览结果。</p>
+<div id="sync-result" class="creation-result" hidden><strong id="sync-job-state" role="status"></strong><p>同步请求：<code id="sync-job-id"></code></p><p>火山模板 ID：<code id="sync-job-target"></code></p><p id="sync-job-error" class="note"></p><p id="sync-job-verification" class="note"></p><p id="sync-job-runtime" class="note"></p><p id="sync-use-status" class="note" role="status"></p><div class="creation-actions"><button id="sync-check" class="button small" type="button">查询同步状态</button><button id="sync-use-template" class="button small primary" type="button" hidden>选用此模板</button><button id="sync-new" class="button small" type="button" hidden>准备下一次同步</button></div><details><summary>查看同步记录（可选择复制）</summary><pre id="sync-job-details"></pre></details></div>
+<section aria-labelledby="sync-history-heading"><div class="section-heading"><h2 id="sync-history-heading">同步历史</h2><button id="sync-history-refresh" class="button small" type="button">刷新同步历史</button></div><p id="sync-history-status" class="note" role="status">展开后读取服务器保存的记录。</p><div class="table-wrap"><table><thead><tr><th>开始时间（北京时间）</th><th>华为源模板</th><th>同步状态</th><th>火山模板 ID</th><th>操作</th></tr></thead><tbody id="sync-history-rows"></tbody></table><p id="sync-history-empty" class="empty">暂无同步记录</p></div></section><p class="note">目标导入方式和可用条件以预览为准；新建火山模板，不覆盖原模板。结果不明时保留原请求，不自动重复创建。</p>
+</div></section>
+
+<section class="panel" aria-labelledby="sandboxes-heading"><div class="section-heading"><div><h2 id="sandboxes-heading">已有沙箱</h2><p>实例列表仅展示 ID、模板、规格和时间；也可以直接输入沙箱 ID。</p></div><button id="refresh-sandboxes" class="button" type="button">刷新列表</button></div>
+<div class="list-status"><span id="sandbox-count" role="status">正在读取…</span><span>列表按需刷新</span></div>
+<div id="inventory-warning" class="alert warning" role="status" aria-live="polite" hidden></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">选择</th><th scope="col">沙箱 ID</th><th scope="col">模板</th><th scope="col">状态 / 规格</th><th scope="col">创建 / 到期（北京时间）</th></tr></thead><tbody id="sandboxes"></tbody></table><div id="list-empty" class="empty">正在读取火山沙箱…</div></div>
+<div class="list-footer"><button id="load-more" class="button small" type="button" hidden>加载更多</button></div>
+<form id="connect-form" class="connect-form"><label class="field" for="sandbox-id">连接目标沙箱<input id="sandbox-id" name="sandbox_id" type="text" maxlength="256" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="在上方选中，或粘贴火山 sandbox ID"></label><button id="connect" class="button primary" type="submit" disabled>连接终端</button></form>
+<p class="note">连接前会核对实例状态。断开会关闭本次终端会话，沙箱仍然保留。</p>
+</section>
+<section class="terminal-panel" aria-labelledby="terminal-heading"><div class="terminal-toolbar"><div><span class="terminal-dot"></span><h2 id="terminal-heading">持久 Shell</h2><code id="terminal-sandbox">未连接</code></div><div class="actions"><button id="interrupt" class="terminal-button" type="button" disabled>Ctrl+C</button><button id="copy" class="terminal-button" type="button">复制输出</button><button id="clear" class="terminal-button" type="button">清屏</button><button id="disconnect" class="terminal-button" type="button" disabled>断开</button></div></div>
+<div id="terminal-error" class="terminal-error" role="alert" hidden></div>
+<pre id="terminal-output" tabindex="0" aria-label="火山沙箱终端输出">选择火山沙箱后，点击“连接终端”。
+这是行命令终端：cd、环境变量等 Shell 状态在本次连接中保留。
+</pre>
+<form id="command-form"><span class="prompt" aria-hidden="true">❯</span><input id="command" type="text" aria-label="火山沙箱命令" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="连接后输入命令，按 Enter 执行" disabled><button id="send" class="terminal-button" type="submit" disabled>执行 ↵</button></form>
+<div class="terminal-footer"><span id="terminal-state" role="status">未连接</span><span>↑ ↓ 历史命令 · 选中文字时暂停自动滚动 · 清屏只清本地显示</span></div>
+</section>
+<section id="copy-fallback" class="panel copy-fallback" hidden><div class="section-heading"><h2>手动复制输出</h2><button id="close-copy" class="button small" type="button">收起</button></div><p>浏览器未允许自动复制。请在下面文本框全选并复制。</p><textarea id="copy-text" readonly rows="8" aria-label="可手动复制的终端输出"></textarea></section>
+<footer>ARIES · 火山引擎连接工具 <span>会话指向上方显示的沙箱；切换目标前先断开。</span></footer>
+</main><div id="toast" role="status" hidden></div></body>
+</html>

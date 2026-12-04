@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>用例中心 · ARIES · New Console</title>
+  <link rel="stylesheet" href="style.css?v=new-console-purple-20261202">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#case-table">跳转用例列表</a>
+<main>
+  <header class="page-heading">
+    <div><p class="eyebrow"><span class="console-edition">NEW CONSOLE</span>ARIES / CASE LIBRARY</p><h1>用例中心</h1><p class="lede">选用例，配置环境，查看每一步的执行结果。</p></div>
+    <div class="heading-meta"><span id="connection" class="connection">正在加载</span><button id="reload" class="button secondary" type="button">刷新目录</button></div>
+  </header>
+  <div id="page-error" class="notice error" role="alert" hidden></div>
+  <section class="overview" aria-label="用例概览">
+    <div><strong id="count-all">—</strong><span>全部用例</span></div><div><strong id="count-ours">—</strong><span>我们提供</span></div><div><strong id="count-colleague">—</strong><span>同事提供</span></div><div><strong id="count-tape">—</strong><span>已有录制的用例</span></div>
+  </section>
+  <p id="runtime-assets-overview" class="asset-overview" hidden></p>
+  <div class="workspace-grid">
+    <section class="panel library" aria-labelledby="library-title">
+      <div class="panel-heading"><div><h2 id="library-title">用例列表</h2><p id="filter-count">正在读取目录</p></div><button id="clear-filters" class="text-button" type="button">清除筛选</button></div>
+      <div class="filters">
+        <label class="search-field">搜索<input id="search" type="search" placeholder="编号、名称、资源或描述" autocomplete="off"></label>
+        <label>方向<select id="direction-filter"><option value="">全部方向</option></select></label>
+        <label>来源<select id="source-filter"><option value="">全部来源</option><option value="ours">我们提供</option><option value="colleague">同事提供</option></select></label>
+        <label>录制状态<select id="record-filter"><option value="">全部状态</option><option value="recorded">已有 Tape</option><option value="unresolved">地址待补</option><option value="none">未录制</option></select></label>
+      </div>
+      <div class="table-scroll case-table-wrap"><table id="case-table"><thead><tr><th scope="col">用例</th><th scope="col">方向 / 来源</th><th scope="col">录制</th></tr></thead><tbody id="case-rows"></tbody></table></div>
+      <p id="case-empty" class="empty" hidden>没有匹配的用例，试试其他筛选条件。</p>
+    </section>
+    <section class="panel case-detail" aria-labelledby="detail-title">
+      <div id="detail-placeholder" class="empty">选择左侧用例，查看执行方式与历史结果。</div>
+      <div id="detail-content" hidden>
+        <div class="detail-heading"><div><span id="detail-id" class="case-id"></span><h2 id="detail-title"></h2></div><span id="detail-source" class="badge"></span></div>
+        <p id="detail-description" class="description"></p>
+        <div class="tag-heading">设计资源侧重</div><div id="detail-tags" class="tags"></div>
+        <section id="runtime-assets-section" class="runtime-assets" aria-labelledby="runtime-assets-title" hidden>
+          <div class="subheading"><h3 id="runtime-assets-title">已构建的运行镜像</h3><span class="muted">同事封装 / 录制命令</span></div>
+          <label id="runtime-variant-field" hidden>查看镜像版本<select id="runtime-variant"></select></label>
+          <div id="runtime-asset-cards"></div><p id="runtime-asset-related" class="field-note"></p>
+          <p id="runtime-copy-status" class="field-note" role="status"></p>
+        </section>
+        <form id="run-form">
+          <fieldset class="mode-fieldset"><legend>执行方式</legend><div id="modes" class="mode-options">
+            <label class="mode-option"><input type="radio" name="mode" value="record"><span><strong>录制</strong><small>真实模型 · 生成新 Tape</small></span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="replay" checked><span><strong>Tape 回放</strong><small>无模型 · 重放工具调用</small></span></label>
+            <label class="mode-option"><input type="radio" name="mode" value="script"><span><strong>剧本执行</strong><small>固定工具序列</small></span></label>
+          </div></fieldset>
+          <p id="mode-reason" class="field-note"></p>
+          <div class="form-grid">
+            <label>运行环境<select id="environment"></select></label>
+            <label id="recording-field">录制版本<select id="recording"></select></label>
+            <label class="full-width">沙箱模板<div class="select-action"><select id="template" required><option value="">正在读取模板</option></select><button id="refresh-templates" class="button secondary" type="button" aria-label="刷新模板">刷新</button></div></label>
+          </div>
+          <p id="template-description" class="field-note wrap"></p>
+          <details class="advanced"><summary>详细参数与前置条件</summary><div class="advanced-body"><label class="checkbox-label"><input id="profiling" type="checkbox" checked>采集本次运行的性能数据</label><ul id="requirements"></ul><p id="recipe-note" class="field-note"></p></div></details>
+          <div id="preflight-result" class="preflight" hidden><h3 id="preflight-title">环境检查</h3><ul id="preflight-checks"></ul><p id="preflight-reason"></p></div>
+          <div class="actions"><button id="preflight" class="button secondary" type="button">检查环境</button><button id="start" class="button primary" type="submit" disabled>开始回放</button><span id="form-state" role="status">请先检查环境</span></div>
+          <div id="submit-error" class="notice error" role="alert" hidden></div>
+        </form>
+        <section class="recorded-section" aria-labelledby="recorded-title"><div class="subheading"><h3 id="recorded-title">录制资料</h3><span id="recorded-label" class="muted"></span></div><div id="recorded-links" class="link-list"></div><p id="recorded-summary" class="field-note"></p><details id="recorded-evidence"><summary>证据与版本信息</summary><div id="evidence-links" class="link-list"></div><dl id="recorded-metadata" class="metadata"></dl></details></section>
+      </div>
+    </section>
+  </div>
+  <section class="panel run-panel" aria-labelledby="runs-title">
+    <div class="panel-heading"><div><h2 id="runs-title">运行记录</h2><p id="runs-subtitle">选择用例后，查看当前任务与历史命令。</p></div><button id="refresh-runs" class="button secondary" type="button">刷新记录</button></div>
+    <div class="run-selector"><label>查看运行<select id="run-select"><option value="">暂无运行记录</option></select></label><span id="run-poll-state" class="muted" role="status"></span></div>
+    <div id="run-empty" class="empty">本用例还没有新的运行记录；已有录制资料见上方。</div>
+    <div id="run-content" hidden>
+      <div class="run-summary"><span id="run-status" class="badge"></span><strong id="run-mode"></strong><span id="run-environment"></span><span id="run-duration"></span><code id="run-id"></code></div>
+      <div id="run-message" class="notice" hidden></div><div id="run-links" class="link-list"></div>
+      <h3 class="table-title">工具调用耗时</h3>
+      <div class="table-scroll"><table class="tool-table"><thead><tr><th scope="col">#</th><th scope="col">工具 / 调用 ID</th><th scope="col">状态</th><th scope="col">耗时</th></tr></thead><tbody id="tool-rows"></tbody></table></div><p id="tool-empty" class="empty">暂无独立工具调用计时</p>
+      <h3 class="table-title">沙箱命令耗时</h3>
+      <div class="table-scroll"><table class="command-table"><thead><tr><th scope="col">#</th><th scope="col">工具 / 命令</th><th scope="col">状态</th><th scope="col">耗时</th><th scope="col">退出码</th></tr></thead><tbody id="command-rows"></tbody></table></div><p id="command-empty" class="empty">暂无命令数据</p>
+      <details class="logs" open><summary>执行输出</summary><pre id="run-log" tabindex="0" aria-label="执行输出"></pre></details>
+    </div>
+  </section>
+  <footer><div><a href="/#tasks" target="_top">自定义 Harness / 固定 PPT</a><a href="/#customer-mt" target="_top">MT 客户用例</a></div><p>资源标签为用例设计预期；实测耗时与采集数据以对应运行结果为准。工具耗时可能包含命令执行，两表有包含关系，不能相加。未采集命令原文时保留调用 ID，可与下载的 Tape 核对。环境检查结果只对应当前选择，历史失败或待核实记录不占用下一次运行。</p><p>同事封装镜像的 Ready 为标注时间的控制面核验；命令入口、README 与命令 manifest 待补，不代表已经完成 Tape 录制或可直接执行。查看镜像版本不会替换原 Tape 的运行模板。腾讯云尚未绑定这些镜像，灰度模板 ID 不能用于腾讯创建。大规模文本编辑镜像按历史别名归属 CASE-002，本次镜像的命令等价性待入口清单核对。</p></footer>
+</main>
+</body>
+</html>

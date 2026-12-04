@@ -1,0 +1,346 @@
+[
+  {
+    "id": "ppt-overview",
+    "name": "大模型发展 PPT",
+    "category": "PPT 与文档",
+    "description": "制作一份可下载的演示文稿。",
+    "prompt": "生成一份关于大模型发展的中文 PPTX，共 5 页，包含发展时间线、关键技术、典型应用、当前局限和总结。每页有明确标题及简洁要点，至少包含一张图表或示意图。请实际生成 PPTX 文件，不要只输出大纲。保存到当前工作目录的 output/ 下，并在完成后列出文件名。",
+    "task_name": "大模型发展演示文稿",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "PPTX"
+    ],
+    "focus": [
+      "文件生成",
+      "多次工具调用",
+      "压缩封装"
+    ]
+  },
+  {
+    "id": "ppt-report",
+    "name": "数据分析汇报 PPT",
+    "category": "PPT 与文档",
+    "description": "生成数据、分析并制作汇报。",
+    "prompt": "构造一份注明“模拟数据”的 12 个月产品运营数据，包含活跃用户、收入和留存率。先用 Python 分析趋势，再制作 8 页中文 PPTX 汇报，包含至少 3 张图表、主要发现和建议。把原始 CSV、分析脚本、图表和 PPTX 保存到 output/。不要把模拟数据当作真实统计引用。",
+    "task_name": "模拟经营数据汇报",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "PPTX",
+      "CSV",
+      "Python",
+      "图表"
+    ],
+    "focus": [
+      "多阶段任务",
+      "数据处理",
+      "文件生成"
+    ]
+  },
+  {
+    "id": "cpu-hash",
+    "name": "哈希与编码计算",
+    "category": "CPU 计算",
+    "description": "固定输入、多轮计算、记录进程耗时。",
+    "prompt": "使用 Python 标准库生成确定性的 8 MiB 数据（固定随机种子 42），对相同数据连续计算 SHA-256 200 次。执行 3 轮，记录每轮 perf_counter 墙钟耗时、process_time CPU 耗时、输入大小和最终摘要。不要联网，不启动无限循环。把可重跑脚本与结果 JSON 保存到 output/，说明该结果仅代表本次进程内测量。",
+    "task_name": "SHA-256 计算测试",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "Python",
+      "JSON"
+    ],
+    "focus": [
+      "CPU",
+      "重复计算"
+    ]
+  },
+  {
+    "id": "small-files",
+    "name": "小文件读写与遍历",
+    "category": "文件系统",
+    "description": "创建、校验并删除一组小文件。",
+    "prompt": "编写并运行 Python 脚本，在当前工作目录的临时子目录中创建 2000 个 4 KiB 文件，执行目录遍历、stat、顺序读取和 SHA-256 校验，然后删除这些临时文件。各阶段分别计时，文件内容使用固定种子；总文件数据限制为 8 MiB，不操作工作目录外的文件。将脚本和包含数量、字节数、耗时、错误数的 JSON 保存到 output/。",
+    "task_name": "小文件生命周期测试",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "Python",
+      "JSON"
+    ],
+    "focus": [
+      "元数据",
+      "目录遍历",
+      "文件读写"
+    ]
+  },
+  {
+    "id": "sequential-io",
+    "name": "顺序读写与同步",
+    "category": "文件系统",
+    "description": "对比普通写入与 fsync。",
+    "prompt": "使用 Python 在当前工作目录创建 32 MiB 的确定性测试数据，分别测量顺序写入、flush 后 fsync、顺序读取和校验的耗时，重复 3 轮并保留逐轮结果。不要清系统缓存、改内核参数或声称测得物理磁盘极限；说明缓存可能影响读写结果。清理测试大文件，将脚本和结果 JSON 保存到 output/。",
+    "task_name": "顺序文件 I/O 测试",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "Python",
+      "JSON"
+    ],
+    "focus": [
+      "顺序 I/O",
+      "fsync",
+      "缓存影响"
+    ]
+  },
+  {
+    "id": "compression",
+    "name": "压缩与解压",
+    "category": "CPU 与文件",
+    "description": "比较压缩等级的时间和体积。",
+    "prompt": "用 Python 标准库生成约 16 MiB 的确定性文本数据，分别使用 gzip 等级 1、6、9 压缩并解压，校验解压后 SHA-256 与原文一致。记录每种等级的压缩时间、解压时间、压缩后大小和进程 CPU 时间。清理临时大文件，在 output/ 保存脚本、结果 CSV 和简短 Markdown 说明。",
+    "task_name": "Gzip 压缩比较",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "Python",
+      "CSV",
+      "Markdown"
+    ],
+    "focus": [
+      "CPU",
+      "压缩",
+      "文件 I/O"
+    ]
+  },
+  {
+    "id": "sqlite-transactions",
+    "name": "SQLite 事务与查询",
+    "category": "数据库",
+    "description": "比较逐条提交、批量事务和索引查询。",
+    "prompt": "只使用 Python sqlite3 标准库，构造固定种子的 10000 行订单数据。比较逐条事务提交与每 1000 条批量提交的写入耗时，再比较同一筛选查询建索引前后的耗时。记录 journal_mode、synchronous、数据库文件大小、查询结果一致性和各阶段时间，不修改系统级配置。保存脚本、结果 JSON、数据库和说明到 output/。",
+    "task_name": "SQLite 事务与索引测试",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "SQLite",
+      "Python",
+      "JSON"
+    ],
+    "focus": [
+      "事务",
+      "fsync",
+      "索引"
+    ]
+  },
+  {
+    "id": "csv-analysis",
+    "name": "CSV 清洗与聚合",
+    "category": "数据分析",
+    "description": "生成、处理并验证一份表格数据。",
+    "prompt": "生成 50000 行固定种子的模拟交易 CSV，其中包含少量重复行和缺失值。编写 Python 脚本清洗、去重，按月份和地区聚合金额，核验聚合总额与清洗明细一致。记录生成、读取、清洗、聚合和写出阶段的耗时。优先使用标准库，将脚本、结果摘要、聚合 CSV 和 Markdown 报告保存到 output/。",
+    "task_name": "CSV 清洗聚合测试",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "CSV",
+      "Python",
+      "JSON",
+      "Markdown"
+    ],
+    "focus": [
+      "解析",
+      "内存",
+      "文件 I/O"
+    ]
+  },
+  {
+    "id": "code-tests",
+    "name": "代码实现与单元测试",
+    "category": "代码任务",
+    "description": "实现算法并给出可复跑测试。",
+    "prompt": "实现一个 Python LRU 缓存，支持 get、put 和容量限制。使用标准库 unittest 编写覆盖淘汰顺序、更新已有键、容量为 1、缺失键等情况的测试并真实运行。再用固定种子执行 100000 次混合操作，记录耗时及命中次数。把源码、测试、运行输出和结果 JSON 保存到 output/。说明这些由任务生成的测试属于自检，不等于独立 benchmark 评分。",
+    "task_name": "LRU 实现与测试",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "Python",
+      "JSON",
+      "日志"
+    ],
+    "focus": [
+      "工具往返",
+      "测试执行",
+      "CPU"
+    ]
+  },
+  {
+    "id": "network-download",
+    "name": "HTTPS 下载与本地解析",
+    "category": "网络",
+    "description": "小规模重复请求并区分失败。",
+    "prompt": "对 https://example.com/ 发起 5 次串行 HTTPS GET，请求超时 10 秒，每次响应体上限 1 MiB，间隔至少 1 秒。记录每次状态码、响应字节数和端到端时间，解析页面标题。失败如实记录，不换站点、不无限重试；不要把该耗时视为纯网络 RTT。用 Python 标准库完成，保存脚本、结果 JSON 和说明到 output/。",
+    "task_name": "HTTPS 下载观察",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "Python",
+      "JSON",
+      "Markdown"
+    ],
+    "focus": [
+      "DNS/TLS",
+      "网络",
+      "文本解析"
+    ]
+  },
+  {
+    "id": "json-pipeline",
+    "name": "JSON 文件处理流水线",
+    "category": "综合任务",
+    "description": "串联生成、压缩、解析与校验。",
+    "prompt": "生成 50 个 JSON 文件，每个包含 1000 条固定种子记录。依次完成字段校验、合并、按类别聚合、写 CSV、gzip 打包和解包校验，分别记录每个阶段耗时及处理字节数。总数据量控制在 32 MiB 内，清理临时中间文件。将可重跑脚本、最终聚合 CSV、各阶段 JSON 指标和 Markdown 说明保存到 output/。",
+    "task_name": "JSON 多阶段处理",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "Python",
+      "CSV",
+      "JSON",
+      "Markdown"
+    ],
+    "focus": [
+      "多次工具调用",
+      "文件系统",
+      "CPU"
+    ]
+  },
+  {
+    "id": "markdown-report",
+    "name": "技术调研报告",
+    "category": "文档生成",
+    "description": "生成有结构的本地报告与图表。",
+    "prompt": "撰写一份中文报告，解释 sandbox 性能测试中 CPU、文件系统、内存和网络开销的区别。使用明确标注的模拟数据制作两张图表，并列出可复现测试步骤及测量局限。不要捏造实测数据或参考文献。将 Markdown 报告、图表源文件或 SVG、模拟数据 CSV 保存到 output/。",
+    "task_name": "Sandbox 性能报告",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "Markdown",
+      "SVG",
+      "CSV"
+    ],
+    "focus": [
+      "文件生成",
+      "工具执行",
+      "结果整理"
+    ]
+  },
+  {
+    "id": "user-case-01-chatgpt56-ppt-5",
+    "name": "1 · ChatGPT 5.6 技术分析 · 5 页 PPT",
+    "category": "用户用例",
+    "description": "技术团队工作汇报；科技极简风格，大纲由 AI 确定。",
+    "prompt": "做5页关于OpenAI ChatGPT 5.6深度技术分析PPT，目标受众是技术团队，目的是工作汇报，风格是科技极简，PPT大纲ai自行确认",
+    "task_name": "用例 1 · ChatGPT 5.6 技术分析 · 5 页 PPT",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "PPTX"
+    ],
+    "focus": [
+      "5 页",
+      "PPT 生成",
+      "技术分析"
+    ]
+  },
+  {
+    "id": "user-case-02-chatgpt56-ppt-10",
+    "name": "2 · ChatGPT 5.6 技术分析 · 10 页 PPT",
+    "category": "用户用例",
+    "description": "技术团队工作汇报；科技极简风格，大纲由 AI 确定。",
+    "prompt": "做10页关于OpenAI ChatGPT 5.6深度技术分析PPT，目标受众是技术团队，目的是工作汇报，风格是科技极简，PPT大纲ai自行确认",
+    "task_name": "用例 2 · ChatGPT 5.6 技术分析 · 10 页 PPT",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "PPTX"
+    ],
+    "focus": [
+      "10 页",
+      "PPT 生成",
+      "技术分析"
+    ]
+  },
+  {
+    "id": "user-case-04-nev-market-ppt-10",
+    "name": "4 · 2025 新能源汽车市场趋势 · 10 页 PPT",
+    "category": "用户用例",
+    "description": "面向普通大众，十页内容页，使用科技风格模板。",
+    "prompt": "生成一份关于 “2025年新能源汽车市场趋势” 的十页内容页PPT，普通大众受众，主要目的ai自行判断，使用科技风格模板",
+    "task_name": "用例 4 · 2025 新能源汽车市场趋势 · 10 页 PPT",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "PPTX"
+    ],
+    "focus": [
+      "10 页内容页",
+      "PPT 生成",
+      "市场趋势"
+    ]
+  },
+  {
+    "id": "user-case-05-employee-xlsx",
+    "name": "5 · 员工信息表 · 20 条数据",
+    "category": "用户用例",
+    "description": "使用 xlsx-craft；随机生成 20 条数据，高亮月薪超过 20000 的单元格。",
+    "prompt": "使用 xlsx-craft 技能，创建一个 “员工信息表” ，字段：姓名、部门、职位、入职日期、月薪、随机生成 20 条数据，用条件格式高亮月薪超过20000的单元格。",
+    "task_name": "用例 5 · 员工信息表 · 20 条数据",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "XLSX"
+    ],
+    "focus": [
+      "xlsx-craft",
+      "20 条数据",
+      "条件格式"
+    ]
+  },
+  {
+    "id": "user-case-06-smartphone-market-xlsx",
+    "name": "6 · 2025 全球智能手机市场份额 · Excel",
+    "category": "用户用例",
+    "description": "使用 xlsx-craft；包含厂商、出货量、市场份额和同比增长，随机生成至少 10 行数据。",
+    "prompt": "使用 xlsx-craft 技能，生成一份 “2025年全球智能手机市场份额” Excel 表格，包含厂商、出货量、市场份额、同比增长等字段，随机生成至少10 行数据",
+    "task_name": "用例 6 · 2025 全球智能手机市场份额 · Excel",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "XLSX"
+    ],
+    "focus": [
+      "xlsx-craft",
+      "至少 10 行",
+      "模拟数据"
+    ]
+  },
+  {
+    "id": "user-case-07-officeace-doc-10",
+    "name": "7 · 华为云 officeAce 产品介绍 · 10 页文档",
+    "category": "用户用例",
+    "description": "使用 docx-craft，生成十页产品介绍文档。",
+    "prompt": "使用 docx-craft Skill, 生成10页doc文档，内容是介绍华为云officeAce产品",
+    "task_name": "用例 7 · 华为云 officeAce 产品介绍 · 10 页文档",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "DOCX"
+    ],
+    "focus": [
+      "docx-craft",
+      "10 页",
+      "产品介绍"
+    ]
+  },
+  {
+    "id": "user-case-09-data-analyst-resume",
+    "name": "9 · 张明 · 数据分析师中文简历",
+    "category": "用户用例",
+    "description": "使用 docx-craft；依据给定经历、教育和技能生成一页 A4 简历。",
+    "prompt": "使用 docx-craft Skill，请根据以下信息生成一份中文简历：姓名：张明，求职意向：数据分析师，工作经历：2022-2025 在某互联网公司任数据分析师，负责用户增长分析；教育背景：四川大学统计学本科。技能： Python、SQL、Excel、Tableau。要求使用简介专业的简历模板，重点突出量化成果，篇幅控制在一页 A4。",
+    "task_name": "用例 9 · 张明 · 数据分析师中文简历",
+    "profile_id": "huawei-jiuwen-custom-record",
+    "expected_artifacts": [
+      "DOCX"
+    ],
+    "focus": [
+      "docx-craft",
+      "一页 A4",
+      "中文简历"
+    ]
+  }
+]
